@@ -70,6 +70,8 @@ tar -xzf "$DOWNLOADS/talloc-${TALLOC_VERSION}.tar.gz" -C "$SRC/talloc" --strip-c
 tar -xzf "$DOWNLOADS/libandroid-shmem-${SHMEM_VERSION}.tar.gz" -C "$SRC/libandroid-shmem" --strip-components=1
 PROOT_SRC="$SRC/proot/proot-${PROOT_VERSION}"
 
+python3 "$ROOT/scripts/patch-proot-android.py" "$PROOT_SRC/src/loader/loader.c"
+
 # Termux's official cross-answers for talloc, adapted from its package recipe.
 cat > "$SRC/talloc/cross-answers.txt" <<'ANSWERS'
 Checking uname sysname type: "Linux"
