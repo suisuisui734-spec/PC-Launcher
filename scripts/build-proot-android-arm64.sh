@@ -161,7 +161,22 @@ grep -q "proot_main" "$OUT/dynamic-symbols.txt" || {
 (cd "$OUT" && sha256sum libproot.so > libproot.so.sha256)
 cp "$PROOT_SRC/COPYING" "$OUT/PRoot-COPYING"
 cp "$SRC/libandroid-shmem/LICENSE" "$OUT/libandroid-shmem-LICENSE"
-if [[ -f "$SRC/talloc/COPYING" ]]; then cp "$SRC/talloc/COPYING" "$OUT/talloc-COPYING"; fi
+if [[ -f "$SRC/talloc/COPYING" ]]; then
+  cp "$SRC/talloc/COPYING" "$OUT/talloc-COPYING"
+elif [[ -f /usr/share/common-licenses/LGPL-3 ]]; then
+  cp /usr/share/common-licenses/LGPL-3 "$OUT/talloc-COPYING"
+else
+  echo "LGPL-3 license text for talloc is missing from the build host" >&2
+  exit 6
+fi
+cat > "$OUT/talloc-LICENSE-NOTICE.txt" <<'NOTICE'
+talloc 2.5.0
+Copyright (C) Andrew Tridgell and the Samba Team.
+The talloc library is licensed under the GNU Lesser General Public License,
+version 3 or (at your option) any later version (LGPL-3.0-or-later).
+See talloc-COPYING for the complete license text.
+Source: https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz
+NOTICE
 {
   printf 'proot_source=https://github.com/termux/proot\n'
   printf 'proot_version=%s\n' "$PROOT_VERSION"
