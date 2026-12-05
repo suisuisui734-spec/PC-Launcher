@@ -7,6 +7,10 @@ on:
       - 'scripts/patch-libandroid-shmem.py'
       - 'scripts/patch-proot-android.py'
       - '.github/workflows/proot-android-arm64.yml'
+      - 'app/src/main/java/com/pcgame/launcher/ProotRuntimeService.kt'
+      - 'app/src/main/java/com/pcgame/launcher/MainActivity.kt'
+      - 'app/build.gradle.kts'
+      - '.github/workflows/android-ci.yml'
   workflow_dispatch:
 
 permissions:
