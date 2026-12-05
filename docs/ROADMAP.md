@@ -16,13 +16,13 @@
 - [ ] Add device capability report export
 
 ## M2 — Runtime package manager
-- [ ] Define signed runtime manifest format
-- [ ] Verify SHA-256 before extraction
-- [ ] Reject path traversal and unsupported archive entry types
-- [ ] Extract to staging and activate atomically
-- [ ] Support rollback and interrupted-download recovery
+- [x] Define signed runtime manifest format
+- [x] Verify SHA-256 before extraction
+- [x] Reject path traversal, duplicate paths, and unsafe ZIP entry paths
+- [x] Extract to staging and activate by same-volume directory rename
+- [x] Support active-version rollback and cleanup of interrupted staging/download files
 
-## M3 — Linux/Wine foundation
+M2 implementation note: installer code is committed. It supports signed HTTPS ZIP manifests, bounded downloads and extraction, SHA-256 verification, staging, active-version switching, and rollback. The pinned release public key is intentionally blank, so installs fail closed until a real key is provisioned. CI and device validation remain pending.\n\n## M3 — Linux/Wine foundation
 - [ ] Select and pin one ARM64 userspace
 - [ ] Validate libc and loader compatibility
 - [ ] Integrate Wine WoW64 from a traceable upstream source
