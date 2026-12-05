@@ -76,6 +76,7 @@ tar --sort=name --format=posix --mtime='@0' --owner=0 --group=0 --numeric-owner 
 
 sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
 DEBIAN_SNAPSHOT="$SNAPSHOT" python3 "$ROOT/scripts/package-rootfs-zip.py" "$TARGET" "$INSTALLER_ZIP"
+python3 "$ROOT/scripts/validate-rootfs-zip.py" "$INSTALLER_ZIP"
 sha256sum "$INSTALLER_ZIP" > "$INSTALLER_ZIP.sha256"
 printf 'archive=%s\n' "$ARCHIVE"
 printf 'bytes=%s\n' "$(stat -c '%s' "$ARCHIVE")"
