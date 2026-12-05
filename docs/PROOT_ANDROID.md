@@ -53,4 +53,4 @@ Before redistributing a combined APK, review the GPL obligations for PRoot and t
 
 ## Current limitation
 
-The PRoot build pipeline has had an initial compile failure from missing Android headers in the upstream shared-memory dependency and then a second failure from a missing standard C header in upstream PRoot. Both failures have been addressed in the build helper; the newest CI run must pass before calling the PRoot binary built or integrated.
+The PRoot build pipeline exposed Android NDK compatibility issues: a local loader helper collided with the NDK basename declaration, and an upstream ashmem extension omitted its string header. The loader helper is renamed in a narrow source patch, and the missing header is added only to the affected C file (not globally, because PRoot also assembles a freestanding loader). The newest CI run must pass before calling the PRoot binary built or integrated.
