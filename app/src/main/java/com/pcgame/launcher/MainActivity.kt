@@ -2,12 +2,15 @@ package com.pcgame.launcher
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.StatFs
 import android.view.Gravity
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.Toast
 import android.widget.ScrollView
 import android.widget.TextView
 import java.util.Locale
@@ -59,8 +62,8 @@ class MainActivity : Activity() {
             appendLine()
             appendLine("LIMITATIONS")
             appendLine("This screen reports Android and Vulkan capabilities only. Runtime package handling is scaffolding, not a Windows execution environment.")
-            appendLine("It does not yet run Windows games. CPU translation, Wine, DXVK, VKD3D,")
-            appendLine("runtime payloads, input mapping, and game containers are not integrated.")
+            appendLine("PRoot Linux smoke test is prepared but needs the PRoot library and installed rootfs.")
+            appendLine("Windows games still need Box64 integration, Wine, graphics translation, and containers.")
         }
 
         val report = textView(diagnostics, 13f, 0xFFE2E8F0.toInt()).apply {
@@ -77,6 +80,15 @@ class MainActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ))
+        root.addView(Button(this).apply {
+            text = "TEST DEBIAN LINUX RUNTIME"
+            setOnClickListener {
+                startService(Intent(this@MainActivity, ProotRuntimeService::class.java).apply {
+                    action = ProotRuntimeService.ACTION_ROOTFS_SMOKE_TEST
+                })
+                Toast.makeText(this@MainActivity, "PRoot smoke test requested. Check the runtime log.", Toast.LENGTH_LONG).show()
+            }
+        })
         setContentView(root)
     }
 
@@ -107,4 +119,5 @@ object NativeBridge {
     }
 
     external fun engineStatus(): String
+    external fun runProot(args: Array<String>, logPath: String, hostTmp: String, libraryPath: String): Int
 }
