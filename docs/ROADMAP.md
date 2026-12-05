@@ -22,11 +22,16 @@
 - [x] Extract to staging and activate by same-volume directory rename
 - [x] Support active-version rollback and cleanup of interrupted staging/download files
 
-M2 implementation note: installer code is committed. It supports signed HTTPS ZIP manifests, bounded downloads and extraction, SHA-256 verification, staging, active-version switching, and rollback. The pinned release public key is intentionally blank, so installs fail closed until a real key is provisioned. CI and device validation remain pending.\n\n## M3 — Linux/Wine foundation
-- [ ] Select and pin one ARM64 userspace
-- [ ] Validate libc and loader compatibility
-- [ ] Integrate Wine WoW64 from a traceable upstream source
+M2 implementation note: installer code is committed. It supports signed HTTPS ZIP manifests, bounded downloads and extraction, SHA-256 verification, staging, active-version switching, and rollback. The pinned release public key is intentionally blank, so installs fail closed until a real key is provisioned. CI and device validation remain pending.\n\n## M3 — Runtime core and Linux/Wine foundation
+- [x] Select official upstream sources for Box64 and WineHQ
+- [x] Define explicit executable metadata and safe permission application
+- [ ] Select and pin one ARM64 glibc userspace
+- [ ] Pin Box64 source commit and validate ARM64 build profile
+- [ ] Pin Wine 11.0 source revision and validate WoW64 build
+- [ ] Verify runtime package signature, executable launch, and rollback on a physical device
 - [ ] Implement prefix creation and health checks
+
+M3 implementation note: the upstream/runtime design is documented in [M3_RUNTIME_CORE.md](M3_RUNTIME_CORE.md). Executable permissions are now applied only to explicit, validated files from hash-verified package metadata. This does not prove the Android filesystem permits execution; a device smoke test is still required.
 
 ## M4 — CPU and graphics
 - [ ] Integrate pinned Box64 build
