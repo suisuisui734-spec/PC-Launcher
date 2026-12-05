@@ -1,6 +1,10 @@
 name: Box64 ARM64 build
 
 on:
+  push:
+    paths:
+      - 'scripts/build-box64-arm64.sh'
+      - '.github/workflows/box64-arm64-build.yml'
   workflow_dispatch:
     inputs:
       box64_commit:
@@ -40,14 +44,14 @@ jobs:
 
       - name: Build pinned Box64
         env:
-          BOX64_COMMIT: ${{ inputs.box64_commit }}
+          BOX64_COMMIT: ${{ inputs.box64_commit || '76a690cf67ccdfd45900751873d972954001b12c' }}
           BUILD_JOBS: "2"
         run: ./scripts/build-box64-arm64.sh
 
       - name: Upload Box64 build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: box64-arm64-glibc-${{ inputs.box64_commit }}
+          name: box64-arm64-glibc-${{ inputs.box64_commit || '76a690cf67ccdfd45900751873d972954001b12c' }}
           path: runtime/artifacts/box64-arm64-glibc/
           if-no-files-found: error
           retention-days: 14
