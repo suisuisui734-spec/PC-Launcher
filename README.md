@@ -44,7 +44,7 @@ Open the repository in Android Studio and sync Gradle. The initial app is a shel
 
 ## Roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/COMPONENTS.md](docs/COMPONENTS.md).
+See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/COMPONENTS.md](docs/COMPONENTS.md), and [docs/M3_RUNTIME_CORE.md](docs/M3_RUNTIME_CORE.md).
 
 ## Licensing
 
