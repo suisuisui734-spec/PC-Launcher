@@ -6,9 +6,13 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+  workflow_run:
+    workflows: [ 'PRoot Android ARM64 build' ]
+    types: [ completed ]
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   debug-apk:
@@ -16,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -31,6 +37,21 @@ jobs:
       - name: Validate Box64 build helper syntax
         run: bash -n scripts/build-box64-arm64.sh
 
+      - name: Download validated PRoot Android library
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: proot-android-arm64-termux-5.1.107.104
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: app/src/main/jniLibs/arm64-v8a
+
+      - name: Verify PRoot library before APK packaging
+        if: github.event_name == 'workflow_run'
+        run: |
+          test -f app/src/main/jniLibs/arm64-v8a/libproot.so
+          file app/src/main/jniLibs/arm64-v8a/libproot.so
+          readelf -h app/src/main/jniLibs/arm64-v8a/libproot.so | grep -E 'AArch64|DYN'
       - name: Build debug APK
         run: gradle --no-daemon testDebugUnitTest assembleDebug
 
