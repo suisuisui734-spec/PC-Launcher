@@ -343,6 +343,7 @@ class RuntimePackageManager(
         }
 
         RuntimeExecutablePolicy.apply(stage, metadata)
+        RuntimeSymlinkPolicy.apply(stage, metadata)
     }
 
     private fun requireHttpsUrl(value: String): String {
