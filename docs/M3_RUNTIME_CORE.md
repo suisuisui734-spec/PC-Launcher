@@ -73,7 +73,8 @@ A successful chmod check does not prove Android will permit execution from the c
 - [x] Select Debian 13 arm64 as the glibc userspace baseline.
 - [x] Add a Box64 build helper that requires a full upstream commit SHA and uses the documented ARM64 Linux profile.
 - [ ] Select and pin the exact Debian snapshot/rootfs package set.
-- [ ] Review and pin an exact Box64 commit; build and inspect the output.
+- [x] Review and pin Box64 ARM64 DynaRec commit `9c1404fc011a3d11100d7ca4ad752e457c4030b9`; initial ARM64 CI build succeeded and artifact was uploaded.
+- [ ] Add ELF architecture, dependency, and executable self-test results to the validated artifact (follow-up CI run).
 - [ ] Pin Wine 11.0 source revision and build configuration.
 - [ ] Produce reproducible archives and record exact byte sizes and SHA-256.
 - [ ] Audit licenses and redistribution requirements.
@@ -84,4 +85,4 @@ A successful chmod check does not prove Android will permit execution from the c
 
 ## Explicitly not done
 
-No Box64 or Wine binary has been imported, compiled, or validated on the target phone. No runtime URL, checksum, release signature, or payload size is published. DXVK and VKD3D-Proton remain in the later graphics milestone.
+Box64 has been compiled successfully on a GitHub-hosted ARM64 runner and uploaded as a temporary CI artifact. It has not yet passed the additional ELF/dependency checks or been validated on the target phone. Wine has not been built. No runtime URL, checksum, release signature, or payload size is published. DXVK and VKD3D-Proton remain in the later graphics milestone.
