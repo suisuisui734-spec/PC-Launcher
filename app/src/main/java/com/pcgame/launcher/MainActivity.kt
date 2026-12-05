@@ -1,6 +1,7 @@
 package com.pcgame.launcher
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.ActivityManager
 import android.content.Intent
 import android.os.Build
@@ -87,6 +88,22 @@ class MainActivity : Activity() {
                     action = ProotRuntimeService.ACTION_ROOTFS_SMOKE_TEST
                 })
                 Toast.makeText(this@MainActivity, "PRoot smoke test requested. Check the runtime log.", Toast.LENGTH_LONG).show()
+            }
+        })
+        root.addView(Button(this).apply {
+            text = "VIEW LINUX TEST LOG"
+            setOnClickListener {
+                val logFile = java.io.File(filesDir, "logs/proot-smoke.log")
+                val logText = if (logFile.isFile) {
+                    logFile.readText().takeLast(12000)
+                } else {
+                    "Belum ada log. Pasang runtime Debian terlebih dahulu, lalu jalankan tes Linux."
+                }
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("PRoot Linux Test")
+                    .setMessage(logText)
+                    .setPositiveButton("TUTUP", null)
+                    .show()
             }
         })
         setContentView(root)
