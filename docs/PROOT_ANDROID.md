@@ -40,7 +40,7 @@ A successful cloud compilation is not proof that ptrace is permitted on a partic
 - [x] Add Android NDK build helper and CI workflow.
 - [x] Add isolated service and JNI bridge scaffolding.
 - [x] Add safe rootfs ZIP symlink reconstruction and a smoke-test command.
-- [ ] Pass PRoot Android shared-library build CI.
+- [x] Pass PRoot Android shared-library build CI (run #10; artifact uploaded).
 - [ ] Package the built libproot.so into the APK.
 - [ ] Run the Linux smoke test on a physical ARM64 Android device.
 - [ ] Verify ptrace, /dev/shm, /proc, /sys, and app-private TMPDIR behavior.
