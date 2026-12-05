@@ -32,13 +32,18 @@ class ProotRuntimeService : Service() {
                         "Native library directory: ${applicationInfo.nativeLibraryDir}\n"
                 )
 
-                val prootLibrary = File(applicationInfo.nativeLibraryDir, "libproot.so")
-                if (!prootLibrary.isFile) {
+                // Load via Android's linker/classloader; nativeLibraryDir may not
+                // expose the APK's packaged library as an extracted file.
+                try {
+                    System.loadLibrary("proot")
+                    logFile.appendText("PRoot library: loaded by Android linker (libproot.so)\\n")
+                } catch (error: UnsatisfiedLinkError) {
                     throw IllegalStateException(
-                        "PRoot library is missing from this APK: ${prootLibrary.absolutePath}"
+                        "Android could not load packaged libproot.so: ${error.message ?: error.javaClass.simpleName}",
+                        error
                     )
                 }
-                logFile.appendText("PRoot library: present (${prootLibrary.length()} bytes)\n")
+                val prootLibrary = File(applicationInfo.nativeLibraryDir, "libproot.so")
 
                 val rootfs = RuntimePackageManager(this).activeRuntimeDirectory(ROOTFS_ID)
                     ?: throw IllegalStateException(
