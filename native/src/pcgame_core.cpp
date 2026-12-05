@@ -1,8 +1,7 @@
 #include <jni.h>
 #include <vulkan/vulkan.h>
 
-#include <cstdint>
-#include <iomanip>
+#include <dlfcn.h>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -33,6 +32,12 @@ bool hasExtension(const std::vector<VkExtensionProperties>& extensions,
     }
     return false;
 }
+
+template <typename T>
+T loadInstanceFunction(PFN_vkGetInstanceProcAddr getProc, VkInstance instance,
+                       const char* name) {
+    return reinterpret_cast<T>(getProc(instance, name));
+}
 }  // namespace
 
 extern "C"
@@ -41,14 +46,39 @@ Java_com_pcgame_launcher_NativeBridge_engineStatus(JNIEnv* env, jobject /* thiz 
     std::ostringstream report;
     report << "PC Game native diagnostics: JNI loaded.";
 
-    auto enumerateVersion = reinterpret_cast<PFN_vkEnumerateInstanceVersion>(
-        vkGetInstanceProcAddr(VK_NULL_HANDLE, "vkEnumerateInstanceVersion"));
+    // Vulkan is optional on Android. Resolve it dynamically so a device without
+    // a Vulkan loader can still launch the diagnostics screen.
+    void* vulkanLibrary = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
+    if (vulkanLibrary == nullptr) {
+        report << "\nVulkan loader: unavailable on this Android system."
+               << "\nGPU enumeration: skipped.";
+        return env->NewStringUTF(report.str().c_str());
+    }
+
+    auto getProc = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
+        dlsym(vulkanLibrary, "vkGetInstanceProcAddr"));
+    if (getProc == nullptr) {
+        report << "\nVulkan loader: found, but vkGetInstanceProcAddr is missing.";
+        dlclose(vulkanLibrary);
+        return env->NewStringUTF(report.str().c_str());
+    }
+
+    auto enumerateVersion = loadInstanceFunction<PFN_vkEnumerateInstanceVersion>(
+        getProc, VK_NULL_HANDLE, "vkEnumerateInstanceVersion");
     uint32_t loaderVersion = VK_API_VERSION_1_0;
     if (enumerateVersion != nullptr &&
         enumerateVersion(&loaderVersion) == VK_SUCCESS) {
         report << "\nVulkan loader: available (API " << versionString(loaderVersion) << ")";
     } else {
         report << "\nVulkan loader: available (API 1.0 baseline)";
+    }
+
+    auto createInstance = loadInstanceFunction<PFN_vkCreateInstance>(
+        getProc, VK_NULL_HANDLE, "vkCreateInstance");
+    if (createInstance == nullptr) {
+        report << "\nVulkan instance: vkCreateInstance is unavailable.";
+        dlclose(vulkanLibrary);
+        return env->NewStringUTF(report.str().c_str());
     }
 
     VkApplicationInfo appInfo{};
@@ -64,39 +94,62 @@ Java_com_pcgame_launcher_NativeBridge_engineStatus(JNIEnv* env, jobject /* thiz 
     createInfo.pApplicationInfo = &appInfo;
 
     VkInstance instance = VK_NULL_HANDLE;
-    const VkResult createResult = vkCreateInstance(&createInfo, nullptr, &instance);
+    const VkResult createResult = createInstance(&createInfo, nullptr, &instance);
     if (createResult != VK_SUCCESS) {
-        report << "\nVulkan instance: failed (VkResult " << createResult << ")";
-        report << "\nGPU enumeration: unavailable.";
+        report << "\nVulkan instance: failed (VkResult " << createResult << ")"
+               << "\nGPU enumeration: unavailable.";
+        dlclose(vulkanLibrary);
+        return env->NewStringUTF(report.str().c_str());
+    }
+
+    auto destroyInstance = loadInstanceFunction<PFN_vkDestroyInstance>(
+        getProc, instance, "vkDestroyInstance");
+    auto enumerateDevices = loadInstanceFunction<PFN_vkEnumeratePhysicalDevices>(
+        getProc, instance, "vkEnumeratePhysicalDevices");
+    auto getProperties = loadInstanceFunction<PFN_vkGetPhysicalDeviceProperties>(
+        getProc, instance, "vkGetPhysicalDeviceProperties");
+    auto getQueueProperties = loadInstanceFunction<PFN_vkGetPhysicalDeviceQueueFamilyProperties>(
+        getProc, instance, "vkGetPhysicalDeviceQueueFamilyProperties");
+    auto enumerateExtensions = loadInstanceFunction<PFN_vkEnumerateDeviceExtensionProperties>(
+        getProc, instance, "vkEnumerateDeviceExtensionProperties");
+
+    if (destroyInstance == nullptr || enumerateDevices == nullptr ||
+        getProperties == nullptr || getQueueProperties == nullptr ||
+        enumerateExtensions == nullptr) {
+        report << "\nVulkan instance: created, but required query functions are missing.";
+        if (destroyInstance != nullptr) destroyInstance(instance, nullptr);
+        dlclose(vulkanLibrary);
         return env->NewStringUTF(report.str().c_str());
     }
 
     uint32_t physicalCount = 0;
-    VkResult result = vkEnumeratePhysicalDevices(instance, &physicalCount, nullptr);
+    VkResult result = enumerateDevices(instance, &physicalCount, nullptr);
     if (result != VK_SUCCESS || physicalCount == 0) {
         report << "\nVulkan instance: created."
                << "\nPhysical GPU: not exposed by the Vulkan driver.";
-        vkDestroyInstance(instance, nullptr);
+        destroyInstance(instance, nullptr);
+        dlclose(vulkanLibrary);
         return env->NewStringUTF(report.str().c_str());
     }
 
     std::vector<VkPhysicalDevice> devices(physicalCount);
-    result = vkEnumeratePhysicalDevices(instance, &physicalCount, devices.data());
+    result = enumerateDevices(instance, &physicalCount, devices.data());
     if (result != VK_SUCCESS) {
         report << "\nGPU enumeration failed (VkResult " << result << ").";
-        vkDestroyInstance(instance, nullptr);
+        destroyInstance(instance, nullptr);
+        dlclose(vulkanLibrary);
         return env->NewStringUTF(report.str().c_str());
     }
 
     for (uint32_t index = 0; index < physicalCount; ++index) {
         VkPhysicalDeviceProperties properties{};
-        vkGetPhysicalDeviceProperties(devices[index], &properties);
+        getProperties(devices[index], &properties);
 
         uint32_t queueCount = 0;
-        vkGetPhysicalDeviceQueueFamilyProperties(devices[index], &queueCount, nullptr);
+        getQueueProperties(devices[index], &queueCount, nullptr);
         std::vector<VkQueueFamilyProperties> queues(queueCount);
         if (queueCount > 0) {
-            vkGetPhysicalDeviceQueueFamilyProperties(devices[index], &queueCount, queues.data());
+            getQueueProperties(devices[index], &queueCount, queues.data());
         }
         bool graphics = false;
         bool compute = false;
@@ -108,12 +161,11 @@ Java_com_pcgame_launcher_NativeBridge_engineStatus(JNIEnv* env, jobject /* thiz 
 
         uint32_t extensionCount = 0;
         std::vector<VkExtensionProperties> extensions;
-        if (vkEnumerateDeviceExtensionProperties(devices[index], nullptr,
-                                                  &extensionCount, nullptr) == VK_SUCCESS &&
+        if (enumerateExtensions(devices[index], nullptr, &extensionCount, nullptr) == VK_SUCCESS &&
             extensionCount > 0) {
             extensions.resize(extensionCount);
-            if (vkEnumerateDeviceExtensionProperties(devices[index], nullptr,
-                                                      &extensionCount, extensions.data()) != VK_SUCCESS) {
+            if (enumerateExtensions(devices[index], nullptr, &extensionCount,
+                                    extensions.data()) != VK_SUCCESS) {
                 extensions.clear();
             }
         }
@@ -132,6 +184,7 @@ Java_com_pcgame_launcher_NativeBridge_engineStatus(JNIEnv* env, jobject /* thiz 
     }
 
     report << "\n\nStatus: diagnostics only. No Windows game runtime or translation layer is installed.";
-    vkDestroyInstance(instance, nullptr);
+    destroyInstance(instance, nullptr);
+    dlclose(vulkanLibrary);
     return env->NewStringUTF(report.str().c_str());
 }
