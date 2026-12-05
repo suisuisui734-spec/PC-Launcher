@@ -1,0 +1,45 @@
+name: PRoot Android ARM64 build
+
+on:
+  push:
+    paths:
+      - 'scripts/build-proot-android-arm64.sh'
+      - '.github/workflows/proot-android-arm64.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-proot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout PC-Launcher
+        uses: actions/checkout@v4
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;28.2.13676358'
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential make curl unzip python3
+
+      - name: Validate build script syntax
+        run: bash -n scripts/build-proot-android-arm64.sh
+
+      - name: Build pinned Termux PRoot
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
+          ANDROID_API: '24'
+          BUILD_JOBS: '2'
+        run: bash scripts/build-proot-android-arm64.sh
+
+      - name: Upload PRoot ARM64 shared library
+        uses: actions/upload-artifact@v4
+        with:
+          name: proot-android-arm64-termux-5.1.107.104
+          path: runtime/artifacts/proot-android-arm64/
+          if-no-files-found: error
+          retention-days: 14
