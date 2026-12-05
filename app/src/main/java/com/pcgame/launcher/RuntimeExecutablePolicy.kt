@@ -24,9 +24,9 @@ internal object RuntimeExecutablePolicy {
             val relativePath = executables.getString(index)
             require(relativePath.isNotBlank() &&
                 !relativePath.startsWith("/") &&
-                !relativePath.startsWith("\\\\") &&
-                !relativePath.contains('\\\\') &&
-                !relativePath.contains('\\u0000') &&
+                !relativePath.startsWith("\\") &&
+                !relativePath.contains("\\") &&
+                relativePath.indexOf('\u0000') < 0 &&
                 !Regex("^[A-Za-z]:").containsMatchIn(relativePath)) {
                 "Unsafe executable path in runtime metadata"
             }
