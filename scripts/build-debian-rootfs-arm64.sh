@@ -13,6 +13,7 @@ WORK="${ROOT}/.work/debian-rootfs"
 TARGET="${WORK}/rootfs"
 OUT="${ROOT}/runtime/artifacts/debian13-arm64-glibc"
 ARCHIVE="${OUT}/debian13-arm64-glibc-${SNAPSHOT}.tar.zst"
+INSTALLER_ZIP="${OUT}/debian13-arm64-glibc-${SNAPSHOT}-installer.zip"
 
 if [[ "$(uname -m)" != "aarch64" ]]; then
   echo "A native AArch64 Linux runner is required; refusing cross-architecture rootfs build." >&2
@@ -49,6 +50,11 @@ debootstrap \
   --include=ca-certificates,locales,libstdc++6,zlib1g,libgcc-s1,libunwind8,libzstd1 \
   "$SUITE" "$TARGET" "$MIRROR"
 
+# Device nodes are omitted; PRoot binds the Android host /dev, /proc and /sys.
+find "$TARGET/dev" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+install -d -m 0755 "$TARGET/dev/pts" "$TARGET/dev/shm"
+install -d -m 1777 "$TARGET/tmp"
+
 install -d "$TARGET/usr/share/pcgame"
 cat > "$TARGET/usr/share/pcgame/rootfs-build-info.txt" <<INFO
 distribution=Debian
@@ -69,6 +75,8 @@ tar --sort=name --format=posix --mtime='@0' --owner=0 --group=0 --numeric-owner 
   --pax-option=delete=atime,delete=ctime -C "$TARGET" -cf - . | zstd -19 -T0 -o "$ARCHIVE"
 
 sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+DEBIAN_SNAPSHOT="$SNAPSHOT" python3 "$ROOT/scripts/package-rootfs-zip.py" "$TARGET" "$INSTALLER_ZIP"
+sha256sum "$INSTALLER_ZIP" > "$INSTALLER_ZIP.sha256"
 printf 'archive=%s\n' "$ARCHIVE"
 printf 'bytes=%s\n' "$(stat -c '%s' "$ARCHIVE")"
 printf 'sha256=%s\n' "$(cut -d' ' -f1 "$ARCHIVE.sha256")"
