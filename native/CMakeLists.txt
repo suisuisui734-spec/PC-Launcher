@@ -3,6 +3,7 @@ project(pcgame_core LANGUAGES CXX)
 
 add_library(pcgame_core SHARED
     src/pcgame_core.cpp
+    src/proot_bridge.cpp
 )
 
 find_library(dl-lib dl)
