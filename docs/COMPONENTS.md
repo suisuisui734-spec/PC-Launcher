@@ -6,10 +6,10 @@ Sizes are deliberately not specified here: archive sizes vary by release, ABI, b
 |---|---|---|
 | Android/Kotlin app | Launcher and lifecycle | Scaffold |
 | C++ / JNI | Native integration boundary | Scaffold |
-| Box64 | x86_64 instruction translation on ARM64 | Official upstream selected; exact build not pinned or integrated |
+| Box64 | x86_64 instruction translation on ARM64 | Official upstream selected; commit-pinned build helper added; no binary integrated |
 | Box86 / 32-bit path | Legacy x86 compatibility | Research required |
 | Wine WoW64 | Windows API compatibility | WineHQ 11.0 selected as source target; Android runtime build not done |
-| ARM64 Linux userspace | Runtime environment | glibc-based userspace required; distribution/version not selected |
+| ARM64 Linux userspace | Runtime environment | Debian 13 (trixie) arm64 selected as baseline; exact snapshot/rootfs artifact not pinned |
 | Vulkan loader | Vulkan dispatch | Device validation required |
 | DXVK | D3D9/10/11 to Vulkan | Planned |
 | VKD3D-Proton | D3D12 to Vulkan | Planned |
