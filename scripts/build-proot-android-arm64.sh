@@ -112,8 +112,9 @@ ANSWERS
 
 (
   cd "$SRC/libandroid-shmem"
+  python3 "$ROOT/scripts/patch-libandroid-shmem.py" shmem.c
   make clean
-  make CC="$CC" AR="$AR" CFLAGS="-fPIC -std=c11 -Wall -Wextra"
+  make CC="$CC" AR="$AR" CFLAGS="-fPIC -std=c11 -Wall -Wextra -include fcntl.h"
   install -m 0644 libandroid-shmem.a "$DEPS/lib/libandroid-shmem.a"
   install -Dm 0644 shm.h "$DEPS/include/sys/shm.h"
 )
