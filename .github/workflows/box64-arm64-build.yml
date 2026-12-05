@@ -1,0 +1,53 @@
+name: Box64 ARM64 build
+
+on:
+  workflow_dispatch:
+    inputs:
+      box64_commit:
+        description: "Full upstream Box64 commit SHA (defaults to reviewed pin)"
+        required: false
+        type: string
+        default: "76a690cf67ccdfd45900751873d972954001b12c"
+
+permissions:
+  contents: read
+
+jobs:
+  build-box64:
+    # GitHub-hosted ARM64 runner; the script rejects non-AArch64 hosts.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Checkout PC-Launcher
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake git pkg-config \
+            libepoxy-dev libx11-dev libxext-dev libxrender-dev \
+            libxrandr-dev libxi-dev libxfixes-dev libxcursor-dev \
+            libxinerama-dev libxkbcommon-dev libwayland-dev \
+            libvulkan-dev libgl-dev libasound2-dev libpulse-dev \
+            libudev-dev libdbus-1-dev libgtk-3-dev libpcap-dev \
+            libcurl4-openssl-dev libssl-dev
+
+      - name: Verify runner architecture
+        run: |
+          test "$(uname -m)" = "aarch64"
+          bash -n scripts/build-box64-arm64.sh
+
+      - name: Build pinned Box64
+        env:
+          BOX64_COMMIT: ${{ inputs.box64_commit }}
+          BUILD_JOBS: "2"
+        run: ./scripts/build-box64-arm64.sh
+
+      - name: Upload Box64 build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: box64-arm64-glibc-${{ inputs.box64_commit }}
+          path: runtime/artifacts/box64-arm64-glibc/
+          if-no-files-found: error
+          retention-days: 14
