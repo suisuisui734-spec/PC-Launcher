@@ -104,8 +104,9 @@ ANSWERS
   CC="$CC" AR="$AR" RANLIB="$RANLIB" ./configure \
     --prefix="$DEPS" --disable-rpath --disable-python \
     --cross-compile --cross-answers=cross-answers.txt
-  make --jobs="${BUILD_JOBS:-2}"
+  CFLAGS="-fPIC -O2" make --jobs="${BUILD_JOBS:-2}"
   make install
+  rm -f "$DEPS/lib/libtalloc.so" "$DEPS/lib/libtalloc.so."*
   (cd bin/default && "$AR" rcs "$DEPS/lib/libtalloc.a" talloc*.o)
 )
 
@@ -133,9 +134,9 @@ make -C "$PROOT_SRC/src" clean
 make -C "$PROOT_SRC/src" --jobs="${BUILD_JOBS:-2}" \
   CC="$CC" AR="$AR" RANLIB="$RANLIB" STRIP="$STRIP" \
   OBJCOPY="$OBJCOPY" OBJDUMP="$OBJDUMP" \
-  CPPFLAGS="-D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DARG_MAX=131072 -DVERSION=\\\"$PROOT_VERSION\\\" -I$DEPS/include" \
-  CFLAGS="-fPIC -O2 -Wall -Wextra" \
-  LDFLAGS="-shared -L$DEPS/lib -llog -landroid -Wl,-z,noexecstack" \
+  CPPFLAGS="-D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DARG_MAX=131072 -DVERSION=\\\"$PROOT_VERSION\\\" -I. -I$DEPS/include" \
+  CFLAGS="-fPIC -O2 -Wall -Wextra -DWITH_LIBANDROID_SHMEM" \
+  LDFLAGS="-shared -L$DEPS/lib -ltalloc -landroid-shmem -llog -landroid -Wl,-z,noexecstack" \
   PROOT_WITH_LIBANDROID_SHMEM=true
 
 install -m 0755 "$PROOT_SRC/src/proot" "$OUT/libproot.so"
