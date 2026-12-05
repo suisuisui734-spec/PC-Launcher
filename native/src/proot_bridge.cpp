@@ -40,10 +40,20 @@ Java_com_pcgame_launcher_NativeBridge_runProot(
     const int logFd = open(logPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
     if (logFd < 0) return -3;
 
-    void* handle = dlopen(libraryPath.c_str(), RTLD_NOW | RTLD_LOCAL);
+    // Prefer the extracted path; fall back to Android's app linker namespace,
+    // which can resolve a library loaded from the APK by System.loadLibrary.
+    void* handle = nullptr;
+    if (!libraryPath.empty()) {
+        handle = dlopen(libraryPath.c_str(), RTLD_NOW | RTLD_LOCAL);
+    }
+    if (handle == nullptr) {
+        dlerror();
+        handle = dlopen("libproot.so", RTLD_NOW | RTLD_LOCAL);
+    }
     if (handle == nullptr) {
         const char* error = dlerror();
-        dprintf(logFd, "PRoot library load failed: %s\n", error == nullptr ? "unknown" : error);
+        dprintf(logFd, "PRoot library load failed (path=%s): %s\\n",
+                libraryPath.c_str(), error == nullptr ? "unknown" : error);
         close(logFd);
         return -4;
     }
