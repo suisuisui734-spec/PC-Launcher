@@ -29,7 +29,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential cmake git pkg-config \
+            build-essential cmake git pkg-config binutils file \
             libepoxy-dev libx11-dev libxext-dev libxrender-dev \
             libxrandr-dev libxi-dev libxfixes-dev libxcursor-dev \
             libxinerama-dev libxkbcommon-dev libwayland-dev \
