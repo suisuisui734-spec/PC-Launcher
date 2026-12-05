@@ -47,6 +47,7 @@ Runtime files are extracted below the package version directory. The installer d
 - Signature is checked before downloading the runtime archive.
 - Archive SHA-256 and exact byte count are checked before extraction.
 - ZIP permission bits are not relied upon. A bounded `executables` allowlist in `runtime.json` is path-validated; only declared regular files are made owner-readable and owner-executable.
+- Optional `symlinks` metadata is fully validated before link creation; symlink targets that escape the runtime root or create symlink-parent collisions are rejected.
 - ZIP paths are normalized and checked against the staging root.
 - Absolute paths, drive prefixes, backslashes, NULs, dot segments, duplicate entries, and path traversal are rejected.
 - Entry count, per-entry expanded bytes, and total expanded bytes are bounded.
@@ -55,11 +56,11 @@ Runtime files are extracted below the package version directory. The installer d
 - Previous versions are retained and a rollback operation switches the active pointer back.
 - Incomplete downloads and staging directories are cleaned up after failure. Extraction also stops before consuming the configured minimum free-space reserve.
 
-Android's ZIP stream API exposes entries as files/directories, not executable filesystem symlinks; extracted entries are always created as ordinary app-private files or directories.
+Android's ZIP stream API exposes entries as files/directories, not Unix symlinks. Rootfs packages therefore store symlink placeholders and a signed `symlinks` table in `runtime.json`; the installer reconstructs links after all regular entries are safely extracted. Device nodes are never created by the app.
 
 ## Current limitations
 
 - The release public key has not been provisioned, so downloads are deliberately locked.
 - This is not a runtime payload. No Wine/Box64/DXVK archive is included.
-- ZIP extraction and activation still require CI and device testing before release.
+- Rootfs ZIP creation and symlink reconstruction require CI and physical-device testing before release.
 - Package metadata checks ABI and identity against the signed manifest. Declared executable paths are validated and permissioned, but actual `execve` success must still be tested on each Android storage/device configuration.
