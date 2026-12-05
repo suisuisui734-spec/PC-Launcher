@@ -16,6 +16,8 @@ class RuntimeExecutablePolicyTest {
             val binary = File(root, "bin/box64")
             assertTrue(binary.parentFile!!.mkdirs())
             binary.writeText("test-binary")
+            val ordinaryFile = File(root, "readme.txt")
+            ordinaryFile.writeText("documentation")
 
             RuntimeExecutablePolicy.apply(
                 root,
@@ -24,7 +26,7 @@ class RuntimeExecutablePolicyTest {
 
             assertTrue(binary.canRead())
             assertTrue(binary.canExecute())
-            assertFalse(File(root, "bin").canExecute().not())
+            assertFalse(ordinaryFile.canExecute())
         } finally {
             root.deleteRecursively()
         }
@@ -65,8 +67,7 @@ class RuntimeExecutablePolicyTest {
     fun rejectsDuplicateExecutablePaths() {
         val root = Files.createTempDirectory("pcgame-runtime").toFile()
         try {
-            val binary = File(root, "box64")
-            binary.writeText("test-binary")
+            File(root, "box64").writeText("test-binary")
             val metadata = JSONObject().put(
                 "executables",
                 JSONArray().put("box64").put("box64")
