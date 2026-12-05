@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'scripts/build-proot-android-arm64.sh'
+      - 'scripts/patch-libandroid-shmem.py'
       - '.github/workflows/proot-android-arm64.yml'
   workflow_dispatch:
 
