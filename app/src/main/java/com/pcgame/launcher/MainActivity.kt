@@ -23,7 +23,7 @@ class MainActivity : Activity() {
         }
 
         root.addView(textView("PC GAME", 28f, 0xFFFFFFFF.toInt(), true))
-        root.addView(textView("Device diagnostics • M1  |  Runtime manager • M2", 14f, 0xFFB8C4D6.toInt()))
+        root.addView(textView("Device diagnostics • M1  |  Runtime core • M3", 14f, 0xFFB8C4D6.toInt()))
 
         val diagnostics = buildString {
             appendLine("ANDROID")
@@ -58,9 +58,9 @@ class MainActivity : Activity() {
             )
             appendLine()
             appendLine("LIMITATIONS")
-            appendLine("This screen reports Android and Vulkan capabilities only.")
+            appendLine("This screen reports Android and Vulkan capabilities only. Runtime package handling is scaffolding, not a Windows execution environment.")
             appendLine("It does not yet run Windows games. CPU translation, Wine, DXVK, VKD3D,")
-            appendLine("runtime packages, input mapping, and game containers are not integrated.")
+            appendLine("runtime payloads, input mapping, and game containers are not integrated.")
         }
 
         val report = textView(diagnostics, 13f, 0xFFE2E8F0.toInt()).apply {
