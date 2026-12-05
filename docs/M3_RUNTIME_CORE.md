@@ -1,6 +1,6 @@
 # M3 Runtime Core — baseline decision
 
-Status: design decision recorded; no runtime binary is published yet.
+Status: Debian ARM64 rootfs builder and Box64 ARM64 CI are implemented. CI artifacts are temporary validation outputs; no signed public runtime release is published yet.
 
 ## ARM64 Linux userspace baseline
 
@@ -72,9 +72,9 @@ A successful chmod check does not prove Android will permit execution from the c
 
 - [x] Select Debian 13 arm64 as the glibc userspace baseline.
 - [x] Add a Box64 build helper that requires a full upstream commit SHA and uses the documented ARM64 Linux profile.
-- [ ] Select and pin the exact Debian snapshot/rootfs package set.
+- [x] Pin Debian snapshot timestamp `20261201T000000Z` and add a minimal ARM64 rootfs build script; CI execution is the validation gate.
 - [x] Review and pin Box64 ARM64 DynaRec commit `9c1404fc011a3d11100d7ca4ad752e457c4030b9`; initial ARM64 CI build succeeded and artifact was uploaded.
-- [ ] Add ELF architecture, dependency, and executable self-test results to the validated artifact (follow-up CI run).
+- [x] Validate Box64 ELF architecture, shared-library dependencies, and `box64 --version` during ARM64 CI.
 - [ ] Pin Wine 11.0 source revision and build configuration.
 - [ ] Produce reproducible archives and record exact byte sizes and SHA-256.
 - [ ] Audit licenses and redistribution requirements.
@@ -85,4 +85,11 @@ A successful chmod check does not prove Android will permit execution from the c
 
 ## Explicitly not done
 
-Box64 has been compiled successfully on a GitHub-hosted ARM64 runner and uploaded as a temporary CI artifact. It has not yet passed the additional ELF/dependency checks or been validated on the target phone. Wine has not been built. No runtime URL, checksum, release signature, or payload size is published. DXVK and VKD3D-Proton remain in the later graphics milestone.
+Box64 has compiled successfully on a GitHub-hosted ARM64 runner; the CI script also passed its AArch64 ELF, shared-library dependency, and `box64 --version` checks. A separate Debian 13 ARM64 rootfs builder now pins snapshot `20261201T000000Z`; its first CI build must pass before treating the archive as validated. Neither artifact has been tested on the target phone. Wine has not been built. No public runtime URL or release signature is published. DXVK and VKD3D-Proton remain in the later graphics milestone.
+
+
+## Debian rootfs build
+
+The initial rootfs recipe is in `scripts/build-debian-rootfs-arm64.sh` and CI is defined in `.github/workflows/debian-rootfs-arm64.yml`. It uses a native ARM64 runner, Debian 13 (trixie), and the pinned snapshot `20261201T000000Z`. The first package set is deliberately minimal; graphics libraries, Box64, Wine, PRoot, DXVK, and VKD3D-Proton are separate components.
+
+The output is a temporary `.tar.zst` artifact plus SHA-256, package inventory, and build metadata. The CI run must pass before the artifact is considered validated. A CI artifact is not a signed runtime release and must not be wired into the app's installer until archive extraction, path policy, ownership handling, PRoot launch, and device-side smoke tests are implemented.
