@@ -8,7 +8,7 @@ import java.io.File
  * ZIP entry mode bits are not trusted or relied upon.
  */
 internal object RuntimeExecutablePolicy {
-    private const val MAX_EXECUTABLES = 512
+    private const val MAX_EXECUTABLES = 4096
 
     fun apply(stage: File, metadata: JSONObject) {
         val executables = metadata.optJSONArray("executables") ?: return
