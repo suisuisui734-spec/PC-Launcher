@@ -6,11 +6,11 @@
 - [x] Add C++ JNI bridge
 - [x] Document architecture and dependency inventory
 - [ ] Generate and commit Gradle wrapper
-- [ ] Build debug APK in CI
+- [x] Build debug APK in CI (initial debug build passed; latest test-enabled CI pending)
 - [ ] Install and launch on a physical ARM64 device
 
 ## M1 — Device capability and diagnostics
-- [ ] Read ABI, Android version, RAM, storage, Vulkan API/device/driver information
+- [x] Read ABI, Android version, RAM, storage, Vulkan API/device/driver information
 - [ ] Add structured log collection
 - [ ] Add safe storage and runtime directory management
 - [ ] Add device capability report export
@@ -22,7 +22,9 @@
 - [x] Extract to staging and activate by same-volume directory rename
 - [x] Support active-version rollback and cleanup of interrupted staging/download files
 
-M2 implementation note: installer code is committed. It supports signed HTTPS ZIP manifests, bounded downloads and extraction, SHA-256 verification, staging, active-version switching, and rollback. The pinned release public key is intentionally blank, so installs fail closed until a real key is provisioned. CI and device validation remain pending.\n\n## M3 — Runtime core and Linux/Wine foundation
+M2 implementation note: installer code is committed. It supports signed HTTPS ZIP manifests, bounded downloads and extraction, SHA-256 verification, staging, active-version switching, and rollback. The pinned release public key is intentionally blank, so installs fail closed until a real key is provisioned. CI and device validation remain pending.
+
+## M3 — Runtime core and Linux/Wine foundation
 - [x] Select official upstream sources for Box64 and WineHQ
 - [x] Define explicit executable metadata and safe permission application
 - [ ] Select and pin one ARM64 glibc userspace
