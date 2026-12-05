@@ -46,7 +46,7 @@ jobs:
         env:
           BOX64_COMMIT: ${{ inputs.box64_commit || '9c1404fc011a3d11100d7ca4ad752e457c4030b9' }}
           BUILD_JOBS: "2"
-        run: ./scripts/build-box64-arm64.sh
+        run: bash scripts/build-box64-arm64.sh
 
       - name: Upload Box64 build artifact
         uses: actions/upload-artifact@v4
