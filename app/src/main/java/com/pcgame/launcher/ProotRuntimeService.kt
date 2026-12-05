@@ -3,7 +3,10 @@ package com.pcgame.launcher
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
+import android.util.Log
 import java.io.File
+import java.io.PrintWriter
+import java.io.StringWriter
 
 /**
  * Isolated process for PRoot. Upstream PRoot may call exit(), so it must never
@@ -23,14 +26,34 @@ class ProotRuntimeService : Service() {
             logs.mkdirs()
             val logFile = File(logs, "proot-smoke.log")
             try {
-                val rootfs = RuntimePackageManager(this)
-                    .activeRuntimeDirectory(ROOTFS_ID)
-                    ?: throw IllegalStateException("Debian ARM64 rootfs is not installed")
+                logFile.writeText(
+                    "PC GAME PRoot diagnostic\\n" +
+                        "Started: ${System.currentTimeMillis()}\\n" +
+                        "Native library directory: ${applicationInfo.nativeLibraryDir}\\n"
+                )
+
                 val prootLibrary = File(applicationInfo.nativeLibraryDir, "libproot.so")
-                require(prootLibrary.isFile) { "PRoot native library is not packaged in this APK" }
+                if (!prootLibrary.isFile) {
+                    throw IllegalStateException(
+                        "PRoot library is missing from this APK: ${prootLibrary.absolutePath}"
+                    )
+                }
+                logFile.appendText("PRoot library: present (${prootLibrary.length()} bytes)\\n")
+
+                val rootfs = RuntimePackageManager(this).activeRuntimeDirectory(ROOTFS_ID)
+                    ?: throw IllegalStateException(
+                        "Debian ARM64 rootfs is not installed. Install the signed '$ROOTFS_ID' runtime first."
+                    )
+                if (!File(rootfs, "bin/sh").exists()) {
+                    throw IllegalStateException("Debian rootfs is incomplete: bin/sh is missing at ${rootfs.absolutePath}")
+                }
+                logFile.appendText("Debian rootfs: ${rootfs.absolutePath}\\n")
+                logFile.appendText("Starting PRoot smoke test...\\n")
 
                 val hostTmp = File(filesDir, "proot-tmp")
-                hostTmp.mkdirs()
+                if (!hostTmp.exists() && !hostTmp.mkdirs()) {
+                    throw IllegalStateException("Cannot create PRoot temporary directory: ${hostTmp.absolutePath}")
+                }
                 val command = arrayOf(
                     "-0",
                     "-r", rootfs.absolutePath,
@@ -38,16 +61,25 @@ class ProotRuntimeService : Service() {
                     "-b", "/proc:/proc",
                     "-b", "/sys:/sys",
                     "/bin/sh", "-c",
-                    "printf 'PCGAME_ROOTFS_OK\\n'; uname -m; getconf GNU_LIBC_VERSION"
+                    "printf 'PCGAME_ROOTFS_OK\\\\n'; uname -m; getconf GNU_LIBC_VERSION"
                 )
-                NativeBridge.runProot(
+                val exitCode = NativeBridge.runProot(
                     command,
                     logFile.absolutePath,
                     hostTmp.absolutePath,
                     prootLibrary.absolutePath
                 )
+                logFile.appendText("\\nPRoot returned with code: $exitCode\\n")
+                Log.i(TAG, "PRoot smoke test returned $exitCode; log=$logFile")
             } catch (error: Throwable) {
-                logFile.writeText("PRoot smoke test could not start: \${error.message ?: error.javaClass.simpleName}\n")
+                val trace = StringWriter().also { writer ->
+                    error.printStackTrace(PrintWriter(writer))
+                }.toString()
+                val message = "PRoot smoke test failed: ${error.message ?: error.javaClass.simpleName}"
+                runCatching {
+                    logFile.appendText("\\n$message\\n$trace")
+                }
+                Log.e(TAG, message, error)
             } finally {
                 stopSelf(startId)
             }
@@ -56,6 +88,7 @@ class ProotRuntimeService : Service() {
     }
 
     companion object {
+        private const val TAG = "PCGamePRoot"
         const val ACTION_ROOTFS_SMOKE_TEST = "com.pcgame.launcher.action.ROOTFS_SMOKE_TEST"
         const val ROOTFS_ID = "debian13-arm64-glibc"
     }
