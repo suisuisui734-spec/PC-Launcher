@@ -55,6 +55,28 @@ if [[ -z "${BOX64_BIN}" ]]; then
   exit 4
 fi
 
+# Validate the produced ELF before packaging it.
+if ! command -v readelf >/dev/null || ! command -v file >/dev/null; then
+  echo "Missing validation tools: install binutils and file" >&2
+  exit 5
+fi
+readelf -h "${BOX64_BIN}" > "${OUT}/elf-header.txt"
+grep -q "AArch64" "${OUT}/elf-header.txt" || {
+  echo "Box64 output is not an AArch64 ELF binary" >&2
+  exit 6
+}
+file "${BOX64_BIN}" > "${OUT}/file-info.txt"
+ldd "${BOX64_BIN}" > "${OUT}/shared-libraries.txt" 2>&1 || {
+  echo "Unable to inspect Box64 shared-library dependencies" >&2
+  exit 7
+}
+if grep -qi "not found" "${OUT}/shared-libraries.txt"; then
+  echo "Box64 has unresolved shared-library dependencies" >&2
+  cat "${OUT}/shared-libraries.txt" >&2
+  exit 8
+fi
+"${BOX64_BIN}" --version > "${OUT}/box64-version.txt" 2>&1
+
 install -m 0755 "${BOX64_BIN}" "${OUT}/box64"
 sha256sum "${OUT}/box64" > "${OUT}/box64.sha256"
 {
