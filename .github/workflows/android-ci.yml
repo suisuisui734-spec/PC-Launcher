@@ -47,7 +47,7 @@ jobs:
           path: app/src/main/jniLibs/arm64-v8a
 
       - name: Verify PRoot library before APK packaging
-        if: github.event_name == 'workflow_run'
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
         run: |
           test -f app/src/main/jniLibs/arm64-v8a/libproot.so
           file app/src/main/jniLibs/arm64-v8a/libproot.so
