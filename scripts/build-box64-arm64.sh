@@ -5,7 +5,7 @@ set -euo pipefail
 # Run inside the selected Debian 13 arm64 build environment.
 # Pin an exact reviewed upstream commit; moving branches/tags are rejected.
 
-: "${BOX64_COMMIT:?Set BOX64_COMMIT to a full 40-character upstream commit SHA}"
+BOX64_COMMIT="${BOX64_COMMIT:-76a690cf67ccdfd45900751873d972954001b12c}"
 if [[ ! "${BOX64_COMMIT}" =~ ^[0-9a-fA-F]{40}$ ]]; then
   echo "BOX64_COMMIT must be a full 40-character commit SHA" >&2
   exit 2
@@ -68,4 +68,5 @@ sha256sum "${OUT}/box64" > "${OUT}/box64.sha256"
 } > "${OUT}/build-info.txt"
 
 echo "Box64 build artifact: ${OUT}/box64"
+echo "Pinned upstream commit: ${ACTUAL}"
 echo "This is a build artifact only; it has not been validated on Android/PRoot."
