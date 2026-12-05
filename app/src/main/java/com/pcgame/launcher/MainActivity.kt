@@ -23,7 +23,7 @@ class MainActivity : Activity() {
         }
 
         root.addView(textView("PC GAME", 28f, 0xFFFFFFFF.toInt(), true))
-        root.addView(textView("Device capability • M1 diagnostics", 14f, 0xFFB8C4D6.toInt()))
+        root.addView(textView("Device diagnostics • M1  |  Runtime manager • M2", 14f, 0xFFB8C4D6.toInt()))
 
         val diagnostics = buildString {
             appendLine("ANDROID")
