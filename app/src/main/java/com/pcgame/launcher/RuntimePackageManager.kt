@@ -342,45 +342,7 @@ class RuntimePackageManager(
             "Runtime metadata id/version does not match the signed manifest"
         }
 
-        // ZIP does not reliably preserve Unix executable bits through Android's
-        // ZipInputStream API. Packages must declare executable paths explicitly.
-        val executables = metadata.optJSONArray("executables")
-        val executableCount = executables?.length() ?: 0
-        require(executableCount <= MAX_EXECUTABLES) {
-            "Runtime package declares too many executable files"
-        }
-        val seenExecutables = HashSet<String>()
-        for (index in 0 until executableCount) {
-            val relativePath = executables!!.getString(index)
-            require(relativePath.isNotBlank() &&
-                !relativePath.startsWith("/") &&
-                !relativePath.startsWith("\\") &&
-                !relativePath.contains('\\') &&
-                !relativePath.contains('\u0000') &&
-                !Regex("^[A-Za-z]:").containsMatchIn(relativePath)) {
-                "Unsafe executable path in runtime metadata"
-            }
-            val segments = relativePath.split('/')
-            require(segments.none { it.isBlank() || it == "." || it == ".." }) {
-                "Executable path contains an unsafe segment"
-            }
-            val normalized = segments.joinToString("/")
-            require(seenExecutables.add(normalized)) {
-                "Duplicate executable path in runtime metadata"
-            }
-            val executable = File(stage, normalized).canonicalFile
-            val rootPrefix = stage.canonicalFile.path + File.separator
-            require(executable.path.startsWith(rootPrefix) &&
-                executable.isFile && !executable.isDirectory) {
-                "Declared executable is missing or is not a regular file: $normalized"
-            }
-            require(executable.setReadable(true, true)) {
-                "Could not set executable file readable: $normalized"
-            }
-            require(executable.setExecutable(true, true) && executable.canExecute()) {
-                "Could not set executable permission: $normalized"
-            }
-        }
+        RuntimeExecutablePolicy.apply(stage, metadata)
     }
 
     private fun requireHttpsUrl(value: String): String {
@@ -398,7 +360,6 @@ class RuntimePackageManager(
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val READ_TIMEOUT_MS = 60_000
         private const val MAX_ENTRIES = 100_000
-        private const val MAX_EXECUTABLES = 512
         private const val MAX_ENTRY_BYTES = 2L * 1024L * 1024L * 1024L
         private const val MAX_EXPANDED_BYTES = 6L * 1024L * 1024L * 1024L
         private const val MIN_FREE_SPACE_BYTES = 128L * 1024L * 1024L
