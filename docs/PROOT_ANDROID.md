@@ -40,8 +40,8 @@ A successful cloud compilation is not proof that ptrace is permitted on a partic
 - [x] Add Android NDK build helper and CI workflow.
 - [x] Add isolated service and JNI bridge scaffolding.
 - [x] Add safe rootfs ZIP symlink reconstruction and a smoke-test command.
-- [x] Pass PRoot Android shared-library build CI (run #10; artifact uploaded).
-- [ ] Package the built libproot.so into the APK.
+- [x] Pass PRoot Android shared-library build CI (run #12; artifact uploaded).
+- [x] Package the built libproot.so into the debug APK and verify its ARM64 ELF, proot_main symbol, Android system dependencies, and license assets (Android CI run #116; artifact inspected).
 - [ ] Run the Linux smoke test on a physical ARM64 Android device.
 - [ ] Verify ptrace, /dev/shm, /proc, /sys, and app-private TMPDIR behavior.
 - [ ] Run Box64 from inside the rootfs through PRoot.
@@ -53,4 +53,4 @@ Before redistributing a combined APK, review the GPL obligations for PRoot and t
 
 ## Current limitation
 
-The PRoot build pipeline exposed Android NDK compatibility issues: a local loader helper collided with the NDK basename declaration, and an upstream ashmem extension omitted its string header. The loader helper is renamed in a narrow source patch, and the missing header is added only to the affected C file (not globally, because PRoot also assembles a freestanding loader). The newest CI run must pass before calling the PRoot binary built or integrated.
+The PRoot build pipeline exposed Android NDK compatibility issues: a local loader helper collided with the NDK basename declaration, and an upstream ashmem extension omitted its string header. The loader helper is renamed in a narrow source patch, and the missing header is added only to the affected C file (not globally, because PRoot also assembles a freestanding loader). The PRoot shared library and debug APK packaging now pass CI. The APK was inspected: lib/arm64-v8a/libproot.so is ARM64, exports proot_main, and depends only on Android system libraries. License texts are present in assets/licenses/proot. This is still a debug artifact, not a device-validated release. Physical-device ptrace/rootfs execution remains the next gate.
