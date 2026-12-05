@@ -27,9 +27,9 @@ class ProotRuntimeService : Service() {
             val logFile = File(logs, "proot-smoke.log")
             try {
                 logFile.writeText(
-                    "PC GAME PRoot diagnostic\\n" +
-                        "Started: ${System.currentTimeMillis()}\\n" +
-                        "Native library directory: ${applicationInfo.nativeLibraryDir}\\n"
+                    "PC GAME PRoot diagnostic\n" +
+                        "Started: ${System.currentTimeMillis()}\n" +
+                        "Native library directory: ${applicationInfo.nativeLibraryDir}\n"
                 )
 
                 val prootLibrary = File(applicationInfo.nativeLibraryDir, "libproot.so")
@@ -38,7 +38,7 @@ class ProotRuntimeService : Service() {
                         "PRoot library is missing from this APK: ${prootLibrary.absolutePath}"
                     )
                 }
-                logFile.appendText("PRoot library: present (${prootLibrary.length()} bytes)\\n")
+                logFile.appendText("PRoot library: present (${prootLibrary.length()} bytes)\n")
 
                 val rootfs = RuntimePackageManager(this).activeRuntimeDirectory(ROOTFS_ID)
                     ?: throw IllegalStateException(
@@ -47,8 +47,8 @@ class ProotRuntimeService : Service() {
                 if (!File(rootfs, "bin/sh").exists()) {
                     throw IllegalStateException("Debian rootfs is incomplete: bin/sh is missing at ${rootfs.absolutePath}")
                 }
-                logFile.appendText("Debian rootfs: ${rootfs.absolutePath}\\n")
-                logFile.appendText("Starting PRoot smoke test...\\n")
+                logFile.appendText("Debian rootfs: ${rootfs.absolutePath}\n")
+                logFile.appendText("Starting PRoot smoke test...\n")
 
                 val hostTmp = File(filesDir, "proot-tmp")
                 if (!hostTmp.exists() && !hostTmp.mkdirs()) {
@@ -69,7 +69,7 @@ class ProotRuntimeService : Service() {
                     hostTmp.absolutePath,
                     prootLibrary.absolutePath
                 )
-                logFile.appendText("\\nPRoot returned with code: $exitCode\\n")
+                logFile.appendText("\nPRoot returned with code: $exitCode\n")
                 Log.i(TAG, "PRoot smoke test returned $exitCode; log=$logFile")
             } catch (error: Throwable) {
                 val trace = StringWriter().also { writer ->
@@ -77,7 +77,7 @@ class ProotRuntimeService : Service() {
                 }.toString()
                 val message = "PRoot smoke test failed: ${error.message ?: error.javaClass.simpleName}"
                 runCatching {
-                    logFile.appendText("\\n$message\\n$trace")
+                    logFile.appendText("\n$message\n$trace")
                 }
                 Log.e(TAG, message, error)
             } finally {
