@@ -2,13 +2,8 @@
 
 Large binary runtime archives are intentionally not committed to this repository.
 
-Each future runtime package must have a machine-readable manifest containing:
-- runtime ID and version
-- upstream source and exact commit/tag
-- supported ABI and libc
-- archive format
-- SHA-256
-- license and notices
-- required files and post-extraction validation checks
+The Android runtime package manager accepts signed, versioned ZIP packages delivered over HTTPS. See [docs/RUNTIME_PACKAGES.md](../docs/RUNTIME_PACKAGES.md) for the manifest schema, signature format, archive layout, limits, and activation/rollback behavior.
 
-Do not place unverified archives in this directory. The installer must extract to a staging directory, reject unsafe paths and unsupported entry types, validate permissions, then atomically activate the runtime.
+Each runtime package must include a root-level `runtime.json` with its ID, version, and ABI. Each manifest must identify the exact upstream source and release, license, archive size, SHA-256, and signing signature.
+
+No runtime payload or release-signing key is currently included. The installer intentionally refuses installation until the trusted public key is provisioned.
