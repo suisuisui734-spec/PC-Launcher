@@ -1,47 +1,57 @@
-# M3 — Runtime core and upstream integration plan
+# M3 Runtime Core — baseline decision
 
-## Goal
+Status: design decision recorded; no runtime binary is published yet.
 
-Prepare a reproducible ARM64 Linux/Wine runtime that is installed separately from the Android APK. M3 is an integration contract and validation milestone; it does not claim that Windows programs run yet.
+## ARM64 Linux userspace baseline
 
-## Selected upstreams
+Use **Debian 13 (trixie) arm64 minimal userspace** as the initial glibc environment for the Linux-side runtime.
 
-| Component | Primary upstream | Current decision |
-|---|---|---|
-| Box64 | https://github.com/ptitSeb/box64 | Use the official project as the only Box64 source. Pin an exact commit before building. |
-| Wine | https://gitlab.winehq.org/wine/wine | Use WineHQ source, with Wine 11.0 as the initial stable-version target. Pin the exact source tag/commit and build configuration. |
-| Android NDK / Vulkan | https://developer.android.com/ndk | Keep the Android host bridge Bionic-native; use the device Vulkan implementation as the initial Mali graphics path. |
+Reasons:
+- Debian 13 is the current stable Debian release and officially supports AArch64/arm64.
+- It provides a conventional glibc-based Linux userspace for Box64 and Wine build/runtime dependencies.
+- It avoids treating Android's Bionic/Termux environment as if it were a glibc Linux distribution.
+- The base filesystem can be delivered separately from the APK and versioned independently.
 
-No third-party runtime binary or fork is approved by this document. A source repository is not proof that a ready-to-run Android binary exists.
+This is a baseline selection, not a frozen artifact. Before publishing a rootfs package, pin the exact Debian snapshot/date, package versions, architecture, source metadata, archive byte size, SHA-256, and license notices. Do not use a moving mirror as the reproducibility identity.
 
-## Runtime boundary
+References:
+- Debian 13 release information: https://www.debian.org/releases/trixie/
+- Debian 13 release notes: https://www.debian.org/releases/stable/release-notes/
 
-The app and its JNI library run as Android ARM64/Bionic code. The Windows compatibility environment is a separate ARM64 Linux userspace with its own glibc loader and libraries.
+## Execution model
 
-Planned execution chain:
+- Android app remains an Android/Bionic application.
+- Linux runtime files live under app-private storage.
+- Linux processes are launched through a separately tested Linux userspace/PRoot integration layer; do not assume that chmod alone makes a file executable on every Android filesystem.
+- The runtime installer must reject packages whose ABI, metadata, signature, or hashes do not match.
+- Runtime activation must preserve the previous working version.
+- The first smoke test is a harmless Linux ARM64 command and Box64's own diagnostic output; Wine prefix creation comes after that.
 
-1. Android app selects a verified runtime package and container.
-2. The runtime environment provides the ARM64 Linux userspace and loader.
-3. Box64 translates x86_64 Linux-side code for ARM64.
-4. Wine provides Windows API compatibility and the WoW64 path.
-5. A later graphics milestone connects supported Direct3D translation layers to the host Vulkan driver.
+## Box64 build profile
 
-Do not treat Bionic and glibc as interchangeable. Do not point a glibc-linked runtime executable directly at Android's Bionic libraries. The exact userspace distribution and process-launch mechanism remain open until they pass device tests.
+Use only https://github.com/ptitSeb/box64.
 
-## Box64 constraints
+For an ARM64 Linux environment hosted through chroot/PRoot, upstream's compile guide documents this profile:
+- `ARM64=1`
+- `BAD_SIGNAL=ON`
+- `CMAKE_BUILD_TYPE=RelWithDebInfo`
+- GCC toolchain inside the ARM64 Linux userspace
 
-- Build from the official ptitSeb/box64 repository and record the exact commit.
-- Evaluate the upstream ARM64 DynaRec build option.
-- Upstream documentation distinguishes generic ARM64 Linux builds from Android and Termux configurations. Native Termux support is described as experimental and is not a substitute for a glibc Linux userspace.
-- Box64 is for x86_64 Linux binaries; it does not by itself provide Windows APIs.
-- Do not claim 32-bit x86 compatibility from Box64 alone. The 32-bit path requires a separate compatibility decision and tests.
+Do **not** use the native Termux `TERMUX=1` profile for this glibc runtime. Upstream explicitly says native Termux Box64 is experimental and will not run Linux binaries.
 
-## Wine constraints
+The helper script `scripts/build-box64-arm64.sh` requires an explicit full source commit SHA. It intentionally refuses to build from a moving branch or tag. Set `BOX64_COMMIT` to the reviewed upstream commit before running it inside a Debian 13 arm64 build environment.
 
-- WineHQ 11.0 is the initial stable source target, not a ready-made Android runtime archive.
-- Build and test Wine against the selected ARM64 Linux userspace and the intended WoW64 architecture layout.
-- Record configure flags, toolchain, build dependencies, patches, license notices, and the exact source revision.
-- Validate wineboot, prefix creation, a small Windows test program, repeat launch, and logs before calling the runtime usable.
+Reference:
+- Box64 compile guide: https://github.com/ptitSeb/box64/blob/main/docs/COMPILE.md
+
+## Wine target
+
+Wine 11.0 remains the first compatibility target, but the Android/PRoot runtime build is not yet pinned or integrated. Before building it:
+1. Pin the exact Wine source tag/commit and source archive hash.
+2. Record the WoW64 configuration and host/target architecture.
+3. Confirm required 32-bit Windows support strategy; do not assume ARM64-only Wine automatically covers every legacy x86 application.
+4. Build against the selected glibc userspace and record all configure flags and dependencies.
+5. Validate a clean prefix and a small Windows test program before declaring support.
 
 ## Runtime package metadata
 
@@ -60,9 +70,11 @@ A successful chmod check does not prove Android will permit execution from the c
 
 ## Release gates
 
-- [ ] Select and pin an ARM64 glibc userspace source and version.
-- [ ] Pin Box64 commit and build profile.
-- [ ] Pin Wine 11.0 source tag/commit and build configuration.
+- [x] Select Debian 13 arm64 as the glibc userspace baseline.
+- [x] Add a Box64 build helper that requires a full upstream commit SHA and uses the documented ARM64 Linux profile.
+- [ ] Select and pin the exact Debian snapshot/rootfs package set.
+- [ ] Review and pin an exact Box64 commit; build and inspect the output.
+- [ ] Pin Wine 11.0 source revision and build configuration.
 - [ ] Produce reproducible archives and record exact byte sizes and SHA-256.
 - [ ] Audit licenses and redistribution requirements.
 - [ ] Provision the release signing key outside the repository; publish only its public key.
