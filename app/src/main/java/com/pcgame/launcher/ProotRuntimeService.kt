@@ -61,7 +61,7 @@ class ProotRuntimeService : Service() {
                     "-b", "/proc:/proc",
                     "-b", "/sys:/sys",
                     "/bin/sh", "-c",
-                    "printf 'PCGAME_ROOTFS_OK\\\\n'; uname -m; getconf GNU_LIBC_VERSION"
+                    "printf 'PCGAME_ROOTFS_OK\\n'; uname -m; getconf GNU_LIBC_VERSION"
                 )
                 val exitCode = NativeBridge.runProot(
                     command,
