@@ -75,7 +75,6 @@ class RuntimePackageManager(
         val stage = File(runtimeRoot, ".stage-${manifest.id}-${UUID.randomUUID()}")
         val destinationParent = File(runtimeRoot, manifest.id)
         val destination = File(destinationParent, manifest.version)
-        val backup = File(runtimeRoot, ".backup-${manifest.id}-${UUID.randomUUID()}")
 
         try {
             downloadVerifiedArchive(manifest, archive)
@@ -86,14 +85,11 @@ class RuntimePackageManager(
                 throw IllegalStateException("Cannot create runtime destination")
             }
 
-            val hadDestination = destination.exists()
-            if (hadDestination && !destination.renameTo(backup)) {
-                throw IllegalStateException("Cannot stage existing runtime version for replacement")
+            require(!destination.exists()) {
+                "This runtime version is already installed; install a new version instead of overwriting it"
             }
-
-            if (!stage.renameTo(destination)) {
-                if (hadDestination) backup.renameTo(destination)
-                throw IllegalStateException("Atomic runtime activation failed")
+            require(stage.renameTo(destination)) {
+                "Atomic runtime activation failed"
             }
 
             val previous = prefs.getString("active:${manifest.id}", null)
@@ -104,16 +100,13 @@ class RuntimePackageManager(
             }
             if (!editor.commit()) {
                 destination.deleteRecursively()
-                if (hadDestination) backup.renameTo(destination)
                 throw IllegalStateException("Could not persist active runtime pointer")
             }
 
-            if (backup.exists()) backup.deleteRecursively()
             return "Installed ${manifest.id} ${manifest.version} (SHA-256 verified)."
         } finally {
             archive.delete()
             stage.deleteRecursively()
-            if (backup.exists() && destination.exists()) backup.deleteRecursively()
         }
     }
 
@@ -311,6 +304,9 @@ class RuntimePackageManager(
                                 totalBytes += count
                                 require(entryBytes <= MAX_ENTRY_BYTES && totalBytes <= MAX_EXPANDED_BYTES) {
                                     "Expanded runtime exceeds safety limits"
+                                }
+                                require(StatFs(runtimeRoot.absolutePath).availableBytes > MIN_FREE_SPACE_BYTES) {
+                                    "Runtime extraction stopped to preserve minimum free storage"
                                 }
                                 out.write(buffer, 0, count)
                             }
