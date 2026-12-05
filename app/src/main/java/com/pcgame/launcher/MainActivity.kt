@@ -95,12 +95,13 @@ class MainActivity : Activity() {
             setOnClickListener {
                 val logFile = java.io.File(filesDir, "logs/proot-smoke.log")
                 val logText = if (logFile.isFile) {
-                    logFile.readText().takeLast(12000)
+                    runCatching { logFile.readText().takeLast(16000) }
+                        .getOrElse { "Gagal membaca log: ${it.message ?: it.javaClass.simpleName}" }
                 } else {
-                    "Belum ada log. Pasang runtime Debian terlebih dahulu, lalu jalankan tes Linux."
+                    "Belum ada log pengujian. Tekan TEST DEBIAN LINUX RUNTIME terlebih dahulu.\\n\\nLokasi log: ${logFile.absolutePath}"
                 }
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("PRoot Linux Test")
+                    .setTitle("Linux Test Log")
                     .setMessage(logText)
                     .setPositiveButton("TUTUP", null)
                     .show()
