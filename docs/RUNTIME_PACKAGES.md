@@ -33,7 +33,8 @@ Each package must contain a root-level `runtime.json` file:
 {
   "id": "wine-wow64",
   "version": "11.0.0",
-  "abi": "arm64-v8a"
+  "abi": "arm64-v8a",
+  "executables": ["usr/local/bin/box64", "usr/local/bin/wine"]
 }
 ```
 
@@ -45,6 +46,7 @@ Runtime files are extracted below the package version directory. The installer d
 - Manifest size and archive size are bounded.
 - Signature is checked before downloading the runtime archive.
 - Archive SHA-256 and exact byte count are checked before extraction.
+- ZIP permission bits are not relied upon. A bounded `executables` allowlist in `runtime.json` is path-validated; only declared regular files are made owner-readable and owner-executable.
 - ZIP paths are normalized and checked against the staging root.
 - Absolute paths, drive prefixes, backslashes, NULs, dot segments, duplicate entries, and path traversal are rejected.
 - Entry count, per-entry expanded bytes, and total expanded bytes are bounded.
@@ -60,4 +62,4 @@ Android's ZIP stream API exposes entries as files/directories, not executable fi
 - The release public key has not been provisioned, so downloads are deliberately locked.
 - This is not a runtime payload. No Wine/Box64/DXVK archive is included.
 - ZIP extraction and activation still require CI and device testing before release.
-- Package metadata currently checks ABI and required identity fields; component-specific health checks will be added with the first real runtime.
+- Package metadata checks ABI and identity against the signed manifest. Declared executable paths are validated and permissioned, but actual `execve` success must still be tested on each Android storage/device configuration.
