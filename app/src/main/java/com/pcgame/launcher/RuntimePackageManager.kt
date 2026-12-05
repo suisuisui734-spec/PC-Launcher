@@ -79,7 +79,7 @@ class RuntimePackageManager(
         try {
             downloadVerifiedArchive(manifest, archive)
             extractZipSafely(archive, stage)
-            validateExtractedRuntime(stage)
+            validateExtractedRuntime(stage, manifest)
 
             if (!destinationParent.exists() && !destinationParent.mkdirs()) {
                 throw IllegalStateException("Cannot create runtime destination")
@@ -284,7 +284,8 @@ class RuntimePackageManager(
                 val rootPrefix = canonicalRoot.path + File.separator
                 require(output.path.startsWith(rootPrefix)) { "Archive entry escapes staging directory" }
 
-                if (entry.isDirectory) {
+                val isDirectory = entry.isDirectory
+                if (isDirectory) {
                     require(!output.exists() || output.isDirectory) { "Conflicting archive entry type" }
                     require(output.isDirectory || output.mkdirs()) { "Cannot create archive directory" }
                 } else {
@@ -292,32 +293,40 @@ class RuntimePackageManager(
                         ?: throw IllegalStateException("Archive file has no parent")
                     require(parent.isDirectory || parent.mkdirs()) { "Cannot create archive parent" }
                     require(!output.exists()) { "Duplicate output file" }
-                    FileOutputStream(output).use { fileOut ->
-                        BufferedOutputStream(fileOut).use { out ->
-                            val buffer = ByteArray(32 * 1024)
-                            var entryBytes = 0L
-                            while (true) {
-                                val count = zip.read(buffer)
-                                if (count < 0) break
-                                entryBytes += count
-                                totalBytes += count
-                                require(entryBytes <= MAX_ENTRY_BYTES && totalBytes <= MAX_EXPANDED_BYTES) {
-                                    "Expanded runtime exceeds safety limits"
-                                }
-                                require(StatFs(runtimeRoot.absolutePath).availableBytes > MIN_FREE_SPACE_BYTES) {
-                                    "Runtime extraction stopped to preserve minimum free storage"
-                                }
-                                out.write(buffer, 0, count)
-                            }
+                }
+
+                // Drain every entry through the bounded reader. Calling closeEntry()
+                // without consuming a directory entry would let ZipInputStream inflate
+                // its remaining data internally, outside our expanded-size accounting.
+                val buffer = ByteArray(32 * 1024)
+                var entryBytes = 0L
+                val outputStream = if (isDirectory) null else BufferedOutputStream(FileOutputStream(output))
+                try {
+                    while (true) {
+                        val count = zip.read(buffer)
+                        if (count < 0) break
+                        entryBytes += count
+                        totalBytes += count
+                        require(entryBytes <= MAX_ENTRY_BYTES && totalBytes <= MAX_EXPANDED_BYTES) {
+                            "Expanded runtime exceeds safety limits"
                         }
+                        if (isDirectory) {
+                            throw IllegalArgumentException("Directory entries must not contain file data")
+                        }
+                        require(StatFs(runtimeRoot.absolutePath).availableBytes > MIN_FREE_SPACE_BYTES) {
+                            "Runtime extraction stopped to preserve minimum free storage"
+                        }
+                        outputStream!!.write(buffer, 0, count)
                     }
+                } finally {
+                    outputStream?.close()
                 }
                 zip.closeEntry()
             }
         }
     }
 
-    private fun validateExtractedRuntime(stage: File) {
+    private fun validateExtractedRuntime(stage: File, manifest: RuntimeManifest) {
         val children = stage.list()
         require(!children.isNullOrEmpty()) { "Runtime archive extracted no files" }
         val marker = File(stage, "runtime.json")
@@ -328,9 +337,9 @@ class RuntimePackageManager(
         require(metadata.optString("abi") == "arm64-v8a") {
             "Extracted runtime metadata ABI mismatch"
         }
-        require(metadata.optString("id").isNotBlank() &&
-            metadata.optString("version").isNotBlank()) {
-            "Runtime metadata is incomplete"
+        require(metadata.optString("id") == manifest.id &&
+            metadata.optString("version") == manifest.version) {
+            "Runtime metadata id/version does not match the signed manifest"
         }
     }
 
