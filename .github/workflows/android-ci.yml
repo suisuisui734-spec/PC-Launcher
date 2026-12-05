@@ -44,12 +44,17 @@ jobs:
           name: proot-android-arm64-termux-5.1.107.104
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
-          path: app/src/main/jniLibs/arm64-v8a
+          path: .work/proot-artifact
 
       - name: Verify PRoot library before APK packaging
         if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
         run: |
-          test -f app/src/main/jniLibs/arm64-v8a/libproot.so
+          (cd .work/proot-artifact && sha256sum --check libproot.so.sha256)
+          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/assets/licenses/proot
+          install -m 0755 .work/proot-artifact/libproot.so app/src/main/jniLibs/arm64-v8a/libproot.so
+          install -m 0644 .work/proot-artifact/PRoot-COPYING app/src/main/assets/licenses/proot/PRoot-COPYING
+          install -m 0644 .work/proot-artifact/libandroid-shmem-LICENSE app/src/main/assets/licenses/proot/libandroid-shmem-LICENSE
+          install -m 0644 .work/proot-artifact/talloc-COPYING app/src/main/assets/licenses/proot/talloc-COPYING
           file app/src/main/jniLibs/arm64-v8a/libproot.so
           readelf -h app/src/main/jniLibs/arm64-v8a/libproot.so | grep -E 'AArch64|DYN'
       - name: Build debug APK
