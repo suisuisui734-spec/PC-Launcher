@@ -63,7 +63,7 @@ class MainActivity : Activity() {
             appendLine()
             appendLine("LIMITATIONS")
             appendLine("This screen reports Android and Vulkan capabilities only. Runtime package handling is scaffolding, not a Windows execution environment.")
-            appendLine("PRoot Linux smoke test is prepared but needs the PRoot library and installed rootfs.")
+            appendLine("PRoot Android library is packaged. Debian rootfs is not installed yet, so the Linux smoke test cannot run.")
             appendLine("Windows games still need Box64 integration, Wine, graphics translation, and containers.")
         }
 
