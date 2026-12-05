@@ -49,9 +49,9 @@ Runtime files are extracted below the package version directory. The installer d
 - Absolute paths, drive prefixes, backslashes, NULs, dot segments, duplicate entries, and path traversal are rejected.
 - Entry count, per-entry expanded bytes, and total expanded bytes are bounded.
 - Extraction occurs in a private staging directory on the same app storage volume.
-- Runtime activation uses same-volume directory rename and a persisted active-version pointer.
+- Runtime activation uses a same-volume directory rename to a new immutable version directory, then persists the active-version pointer. Existing versions are never overwritten.
 - Previous versions are retained and a rollback operation switches the active pointer back.
-- Incomplete downloads and staging directories are cleaned up after failure.
+- Incomplete downloads and staging directories are cleaned up after failure. Extraction also stops before consuming the configured minimum free-space reserve.
 
 Android's ZIP stream API exposes entries as files/directories, not executable filesystem symlinks; extracted entries are always created as ordinary app-private files or directories.
 
