@@ -11,7 +11,7 @@ on:
         description: "Full upstream Box64 commit SHA (defaults to reviewed pin)"
         required: false
         type: string
-        default: "76a690cf67ccdfd45900751873d972954001b12c"
+        default: "9c1404fc011a3d11100d7ca4ad752e457c4030b9"
 
 permissions:
   contents: read
@@ -44,14 +44,14 @@ jobs:
 
       - name: Build pinned Box64
         env:
-          BOX64_COMMIT: ${{ inputs.box64_commit || '76a690cf67ccdfd45900751873d972954001b12c' }}
+          BOX64_COMMIT: ${{ inputs.box64_commit || '9c1404fc011a3d11100d7ca4ad752e457c4030b9' }}
           BUILD_JOBS: "2"
         run: ./scripts/build-box64-arm64.sh
 
       - name: Upload Box64 build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: box64-arm64-glibc-${{ inputs.box64_commit || '76a690cf67ccdfd45900751873d972954001b12c' }}
+          name: box64-arm64-glibc-${{ inputs.box64_commit || '9c1404fc011a3d11100d7ca4ad752e457c4030b9' }}
           path: runtime/artifacts/box64-arm64-glibc/
           if-no-files-found: error
           retention-days: 14
