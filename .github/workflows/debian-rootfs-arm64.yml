@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'scripts/build-debian-rootfs-arm64.sh'
+      - 'scripts/package-rootfs-zip.py'
       - '.github/workflows/debian-rootfs-arm64.yml'
   workflow_dispatch:
     inputs:
@@ -40,6 +41,7 @@ jobs:
           name: debian13-arm64-glibc-${{ inputs.debian_snapshot || '20261201T000000Z' }}
           path: |
             runtime/artifacts/debian13-arm64-glibc/*.tar.zst
+            runtime/artifacts/debian13-arm64-glibc/*-installer.zip
             runtime/artifacts/debian13-arm64-glibc/*.sha256
             runtime/artifacts/debian13-arm64-glibc/*.txt
             runtime/artifacts/debian13-arm64-glibc/*.tsv
