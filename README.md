@@ -1,10 +1,10 @@
 # PC Launcher
 
-**Next-generation Android PC game compatibility environment — early development scaffold.**
+**Next-generation Android PC game compatibility environment — early development.**
 
 PC Launcher is a new, independent Android project. It is not a fork or a repack of Winlator or Mobox. The initial target is ARM64 Android devices, with MediaTek/Mali devices used as an early compatibility target.
 
-> **Status:** Early development. The app now includes Android device and Vulkan GPU diagnostics (M1). It still does not contain Wine, Box64, DXVK, VKD3D-Proton, a Linux root filesystem, or a working Windows-game execution pipeline. The first Android CI build is pending; no installable APK or performance claim is confirmed yet.
+> **Status:** Early development. The app includes Android/Vulkan diagnostics (M1) and an early signed runtime package manager (M2). No Wine, Box64, DXVK, VKD3D-Proton, Linux root filesystem, or Windows-game execution pipeline is included yet. Runtime installs remain locked until a trusted release public key is provisioned. CI and device validation are pending; no installable APK or performance claim is confirmed.
 
 ## Project principles
 
