@@ -39,7 +39,7 @@ For an ARM64 Linux environment hosted through chroot/PRoot, upstream's compile g
 
 Do **not** use the native Termux `TERMUX=1` profile for this glibc runtime. Upstream explicitly says native Termux Box64 is experimental and will not run Linux binaries.
 
-The helper script `scripts/build-box64-arm64.sh` requires an explicit full source commit SHA. It intentionally refuses to build from a moving branch or tag. Set `BOX64_COMMIT` to the reviewed upstream commit before running it inside a Debian 13 arm64 build environment.
+The helper script `scripts/build-box64-arm64.sh` defaults to reviewed upstream ARM64 DynaRec commit `9c1404fc011a3d11100d7ca4ad752e457c4030b9` (signal/x87 state restoration fix, 2026-12-03). It checks out a detached full SHA, not a moving branch or tag. An alternate full SHA may be supplied explicitly for a separately reviewed build.
 
 Reference:
 - Box64 compile guide: https://github.com/ptitSeb/box64/blob/main/docs/COMPILE.md
