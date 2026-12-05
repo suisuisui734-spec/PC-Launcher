@@ -28,6 +28,9 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Validate Box64 build helper syntax
+        run: bash -n scripts/build-box64-arm64.sh
+
       - name: Build debug APK
         run: gradle --no-daemon testDebugUnitTest assembleDebug
 
