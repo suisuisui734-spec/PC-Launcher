@@ -56,6 +56,7 @@ jobs:
           install -m 0644 .work/proot-artifact/PRoot-COPYING app/src/main/assets/licenses/proot/PRoot-COPYING
           install -m 0644 .work/proot-artifact/libandroid-shmem-LICENSE app/src/main/assets/licenses/proot/libandroid-shmem-LICENSE
           install -m 0644 .work/proot-artifact/talloc-COPYING app/src/main/assets/licenses/proot/talloc-COPYING
+          install -m 0644 .work/proot-artifact/talloc-LICENSE-NOTICE.txt app/src/main/assets/licenses/proot/talloc-LICENSE-NOTICE.txt
           file app/src/main/jniLibs/arm64-v8a/libproot.so
           readelf -h app/src/main/jniLibs/arm64-v8a/libproot.so | grep -E 'AArch64|DYN'
       - name: Build debug APK
