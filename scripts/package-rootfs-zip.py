@@ -114,10 +114,12 @@ def main() -> None:
                     archive.writestr(info, b"")
                 elif kind == "symlink":
                     info = zipfile.ZipInfo(rel)
+                    info.compress_type = zipfile.ZIP_DEFLATED
                     info.external_attr = (stat.S_IFREG | 0o600) << 16
                     archive.writestr(info, b"")
                 else:
                     info = zipfile.ZipInfo(rel)
+                    info.compress_type = zipfile.ZIP_DEFLATED
                     info.external_attr = ((stat.S_IFREG | mode) & 0xFFFF) << 16
                     with full.open("rb") as source, archive.open(info, "w", force_zip64=True) as target:
                         while True:
