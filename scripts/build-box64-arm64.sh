@@ -5,7 +5,7 @@ set -euo pipefail
 # Run inside the selected Debian 13 arm64 build environment.
 # Pin an exact reviewed upstream commit; moving branches/tags are rejected.
 
-BOX64_COMMIT="${BOX64_COMMIT:-76a690cf67ccdfd45900751873d972954001b12c}"
+BOX64_COMMIT="${BOX64_COMMIT:-9c1404fc011a3d11100d7ca4ad752e457c4030b9}"
 if [[ ! "${BOX64_COMMIT}" =~ ^[0-9a-fA-F]{40}$ ]]; then
   echo "BOX64_COMMIT must be a full 40-character commit SHA" >&2
   exit 2
