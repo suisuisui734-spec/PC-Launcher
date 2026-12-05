@@ -138,7 +138,7 @@ make -C "$PROOT_SRC/src" --jobs="${BUILD_JOBS:-2}" \
   CC="$CC" AR="$AR" RANLIB="$RANLIB" STRIP="$STRIP" \
   OBJCOPY="$OBJCOPY" OBJDUMP="$OBJDUMP" \
   CPPFLAGS="-D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DARG_MAX=131072 -DVERSION=\\\"$PROOT_VERSION\\\" -I. -I$DEPS/include" \
-  CFLAGS="-fPIC -O2 -Wall -Wextra -DWITH_LIBANDROID_SHMEM -include string.h" \
+  CFLAGS="-fPIC -O2 -Wall -Wextra -DWITH_LIBANDROID_SHMEM" \
   LDFLAGS="-shared -L$DEPS/lib -ltalloc -landroid-shmem -llog -landroid -Wl,-z,noexecstack" \
   PROOT_WITH_LIBANDROID_SHMEM=true
 
