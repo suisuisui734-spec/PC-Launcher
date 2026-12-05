@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/build-debian-rootfs-arm64.sh'
       - 'scripts/package-rootfs-zip.py'
+      - 'scripts/validate-rootfs-zip.py'
       - '.github/workflows/debian-rootfs-arm64.yml'
   workflow_dispatch:
     inputs:
