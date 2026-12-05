@@ -246,7 +246,6 @@ class RuntimePackageManager(
                         }
                     }
                 }
-                connection = null
                 return
             }
             require(target.isFile) { "Runtime archive download did not complete" }
