@@ -32,7 +32,7 @@ M2 implementation note: installer code is committed. It supports signed HTTPS ZI
 - [ ] Pin Wine 11.0 source revision and validate WoW64 build
 - [ ] Verify runtime package signature, executable launch, and rollback on a physical device
 - [x] Add isolated PRoot JNI/service scaffolding and a Linux smoke-test command
-- [ ] Pass pinned Termux PRoot Android shared-library build CI
+- [x] Pass pinned Termux PRoot Android shared-library build CI
 - [ ] Package PRoot into the APK and verify ptrace/rootfs execution on a physical device
 - [ ] Implement prefix creation and health checks
 
@@ -57,4 +57,4 @@ M3 implementation note: Debian 13 arm64 is the selected glibc userspace baseline
 A release is not considered functional until a clean install, runtime verification, prefix creation, test application launch, log capture, and repeat-launch test pass on the declared device matrix.
 
 
-M3.4 implementation note: the Debian rootfs now has a ZIP installer format with executable and symlink metadata. The Android installer recreates validated symlinks after extraction; special device nodes are omitted for PRoot host bind mounts. A pinned Termux PRoot build pipeline and isolated JNI service have been added. PRoot has not yet passed Android build CI or a phone-side ptrace test, and its shared library is not yet packaged in the APK.
+M3.4 implementation note: the Debian rootfs now has a ZIP installer format with executable and symlink metadata. The Android installer recreates validated symlinks after extraction; special device nodes are omitted for PRoot host bind mounts. A pinned Termux PRoot build pipeline and isolated JNI service have been added. The PRoot ARM64 Android shared-library build now passes CI and its ELF/symbol table has been inspected. APK artifact packaging and physical-device ptrace/rootfs execution remain pending.
