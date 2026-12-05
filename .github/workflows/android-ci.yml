@@ -49,7 +49,8 @@ jobs:
       - name: Verify PRoot library before APK packaging
         if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
         run: |
-          (cd .work/proot-artifact && sha256sum --check libproot.so.sha256)
+          HASH=$(awk '{print $1}' .work/proot-artifact/libproot.so.sha256)
+          echo "$HASH  .work/proot-artifact/libproot.so" | sha256sum --check -
           mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/assets/licenses/proot
           install -m 0755 .work/proot-artifact/libproot.so app/src/main/jniLibs/arm64-v8a/libproot.so
           install -m 0644 .work/proot-artifact/PRoot-COPYING app/src/main/assets/licenses/proot/PRoot-COPYING
