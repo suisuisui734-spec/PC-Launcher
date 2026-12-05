@@ -27,13 +27,13 @@ M2 implementation note: installer code is committed. It supports signed HTTPS ZI
 ## M3 — Runtime core and Linux/Wine foundation
 - [x] Select official upstream sources for Box64 and WineHQ
 - [x] Define explicit executable metadata and safe permission application
-- [ ] Select and pin one ARM64 glibc userspace
-- [ ] Pin Box64 source commit and validate ARM64 build profile
+- [x] Select ARM64 glibc userspace baseline (Debian 13 arm64; exact snapshot still pending)
+- [x] Add a commit-pinned Box64 ARM64 build helper (actual reviewed commit/build still pending)
 - [ ] Pin Wine 11.0 source revision and validate WoW64 build
 - [ ] Verify runtime package signature, executable launch, and rollback on a physical device
 - [ ] Implement prefix creation and health checks
 
-M3 implementation note: the upstream/runtime design is documented in [M3_RUNTIME_CORE.md](M3_RUNTIME_CORE.md). Executable permissions are now applied only to explicit, validated files from hash-verified package metadata. This does not prove the Android filesystem permits execution; a device smoke test is still required.
+M3 implementation note: Debian 13 arm64 is the selected glibc userspace baseline. A Box64 build helper requires an explicit full upstream commit SHA and uses the upstream ARM64 Linux chroot/PRoot profile. No commit is preselected, no binary/rootfs is published, and physical-device execution remains unverified. Executable permissions are applied only to explicit, validated files from hash-verified package metadata.
 
 ## M4 — CPU and graphics
 - [ ] Integrate pinned Box64 build
