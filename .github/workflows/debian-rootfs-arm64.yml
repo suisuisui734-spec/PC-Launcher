@@ -1,0 +1,47 @@
+name: Debian ARM64 glibc rootfs
+
+on:
+  push:
+    paths:
+      - 'scripts/build-debian-rootfs-arm64.sh'
+      - '.github/workflows/debian-rootfs-arm64.yml'
+  workflow_dispatch:
+    inputs:
+      debian_snapshot:
+        description: "Debian snapshot timestamp (UTC)"
+        required: false
+        type: string
+        default: "20261201T000000Z"
+
+permissions:
+  contents: read
+
+jobs:
+  build-rootfs:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Checkout PC-Launcher
+        uses: actions/checkout@v4
+
+      - name: Install rootfs tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends debootstrap zstd
+
+      - name: Build Debian 13 ARM64 rootfs
+        env:
+          DEBIAN_SNAPSHOT: ${{ inputs.debian_snapshot || '20261201T000000Z' }}
+        run: sudo --preserve-env=DEBIAN_SNAPSHOT bash scripts/build-debian-rootfs-arm64.sh
+
+      - name: Upload Debian rootfs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: debian13-arm64-glibc-${{ inputs.debian_snapshot || '20261201T000000Z' }}
+          path: |
+            runtime/artifacts/debian13-arm64-glibc/*.tar.zst
+            runtime/artifacts/debian13-arm64-glibc/*.sha256
+            runtime/artifacts/debian13-arm64-glibc/*.txt
+            runtime/artifacts/debian13-arm64-glibc/*.tsv
+          if-no-files-found: error
+          retention-days: 14
