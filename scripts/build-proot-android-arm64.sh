@@ -158,7 +158,7 @@ grep -q "proot_main" "$OUT/dynamic-symbols.txt" || {
   exit 5
 }
 "$READELF" -d "$OUT/libproot.so" > "$OUT/dynamic-dependencies.txt"
-sha256sum "$OUT/libproot.so" > "$OUT/libproot.so.sha256"
+(cd "$OUT" && sha256sum libproot.so > libproot.so.sha256)
 cp "$PROOT_SRC/COPYING" "$OUT/PRoot-COPYING"
 cp "$SRC/libandroid-shmem/LICENSE" "$OUT/libandroid-shmem-LICENSE"
 if [[ -f "$SRC/talloc/COPYING" ]]; then cp "$SRC/talloc/COPYING" "$OUT/talloc-COPYING"; fi
