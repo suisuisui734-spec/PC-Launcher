@@ -28,15 +28,15 @@ M2 implementation note: installer code is committed. It supports signed HTTPS ZI
 - [x] Select official upstream sources for Box64 and WineHQ
 - [x] Define explicit executable metadata and safe permission application
 - [x] Select ARM64 glibc userspace baseline (Debian 13 arm64; exact snapshot still pending)
-- [x] Add a commit-pinned Box64 ARM64 build helper (actual reviewed commit/build still pending)
+- [x] Build pinned Box64 ARM64 on native ARM64 CI; validate ELF, shared libraries, and version self-test
 - [ ] Pin Wine 11.0 source revision and validate WoW64 build
 - [ ] Verify runtime package signature, executable launch, and rollback on a physical device
 - [ ] Implement prefix creation and health checks
 
-M3 implementation note: Debian 13 arm64 is the selected glibc userspace baseline. A Box64 build helper requires an explicit full upstream commit SHA and uses the upstream ARM64 Linux chroot/PRoot profile. No commit is preselected, no binary/rootfs is published, and physical-device execution remains unverified. Executable permissions are applied only to explicit, validated files from hash-verified package metadata.
+M3 implementation note: Debian 13 arm64 is the selected glibc userspace baseline. Box64 is pinned to upstream commit `9c1404fc011a3d11100d7ca4ad752e457c4030b9`; ARM64 CI build, ELF/dependency checks, and version self-test passed. A Debian snapshot-pinned rootfs builder is committed; its first CI run remains pending. Neither artifact has been tested on the target phone. Executable permissions are applied only to explicit, validated files from hash-verified package metadata.
 
 ## M4 — CPU and graphics
-- [ ] Integrate pinned Box64 build
+- [ ] Package validated Box64 as a signed runtime component and test launch through the Android execution layer
 - [ ] Validate Vulkan host capabilities
 - [ ] Integrate DXVK and test supported D3D9/10/11 cases
 - [ ] Evaluate VKD3D-Proton and D3D12 device requirements
