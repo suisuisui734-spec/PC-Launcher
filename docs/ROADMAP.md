@@ -31,6 +31,9 @@ M2 implementation note: installer code is committed. It supports signed HTTPS ZI
 - [x] Build pinned Box64 ARM64 on native ARM64 CI; validate ELF, shared libraries, and version self-test
 - [ ] Pin Wine 11.0 source revision and validate WoW64 build
 - [ ] Verify runtime package signature, executable launch, and rollback on a physical device
+- [x] Add isolated PRoot JNI/service scaffolding and a Linux smoke-test command
+- [ ] Pass pinned Termux PRoot Android shared-library build CI
+- [ ] Package PRoot into the APK and verify ptrace/rootfs execution on a physical device
 - [ ] Implement prefix creation and health checks
 
 M3 implementation note: Debian 13 arm64 is the selected glibc userspace baseline. Box64 is pinned to upstream commit `9c1404fc011a3d11100d7ca4ad752e457c4030b9`; ARM64 CI build, ELF/dependency checks, and version self-test passed. A Debian snapshot-pinned rootfs builder is committed; its first CI run remains pending. Neither artifact has been tested on the target phone. Executable permissions are applied only to explicit, validated files from hash-verified package metadata.
@@ -52,3 +55,6 @@ M3 implementation note: Debian 13 arm64 is the selected glibc userspace baseline
 ## Release gate
 
 A release is not considered functional until a clean install, runtime verification, prefix creation, test application launch, log capture, and repeat-launch test pass on the declared device matrix.
+
+
+M3.4 implementation note: the Debian rootfs now has a ZIP installer format with executable and symlink metadata. The Android installer recreates validated symlinks after extraction; special device nodes are omitted for PRoot host bind mounts. A pinned Termux PRoot build pipeline and isolated JNI service have been added. PRoot has not yet passed Android build CI or a phone-side ptrace test, and its shared library is not yet packaged in the APK.
