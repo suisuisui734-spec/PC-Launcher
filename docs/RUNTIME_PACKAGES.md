@@ -1,0 +1,63 @@
+# Runtime package format and installer (M2)
+
+Runtime archives are delivered separately from the base APK. The first supported archive format is ZIP. Packages are architecture-specific and currently limited to `arm64-v8a`.
+
+## Signed manifest
+
+A manifest is UTF-8 JSON with these required fields:
+
+```json
+{
+  "id": "wine-wow64",
+  "version": "11.0.0",
+  "url": "https://downloads.example.invalid/wine-wow64-11.0.0.zip",
+  "archiveSha256": "<64 hexadecimal characters>",
+  "archiveSize": 123456789,
+  "abi": "arm64-v8a",
+  "format": "zip",
+  "signature": "<base64 ECDSA signature>"
+}
+```
+
+The ECDSA signature uses SHA256withECDSA over the exact UTF-8 canonical payload, with fields joined by a single LF and no trailing LF:
+
+`id\nversion\nurl\nlowercase(archiveSha256)\narchiveSize\nabi\nformat`
+
+The public key is an X.509-encoded EC public key pinned in `RuntimeTrust.PUBLIC_KEY_X509_BASE64`. It is intentionally empty in this scaffold. **Installation fails closed until a real release key is provisioned.** Never ship a private signing key in the APK or repository.
+
+## Archive layout
+
+Each package must contain a root-level `runtime.json` file:
+
+```json
+{
+  "id": "wine-wow64",
+  "version": "11.0.0",
+  "abi": "arm64-v8a"
+}
+```
+
+Runtime files are extracted below the package version directory. The installer does not execute scripts during extraction.
+
+## Installer safety
+
+- HTTPS only; redirects are bounded and cannot downgrade to HTTP.
+- Manifest size and archive size are bounded.
+- Signature is checked before downloading the runtime archive.
+- Archive SHA-256 and exact byte count are checked before extraction.
+- ZIP paths are normalized and checked against the staging root.
+- Absolute paths, drive prefixes, backslashes, NULs, dot segments, duplicate entries, and path traversal are rejected.
+- Entry count, per-entry expanded bytes, and total expanded bytes are bounded.
+- Extraction occurs in a private staging directory on the same app storage volume.
+- Runtime activation uses same-volume directory rename and a persisted active-version pointer.
+- Previous versions are retained and a rollback operation switches the active pointer back.
+- Incomplete downloads and staging directories are cleaned up after failure.
+
+Android's ZIP stream API exposes entries as files/directories, not executable filesystem symlinks; extracted entries are always created as ordinary app-private files or directories.
+
+## Current limitations
+
+- The release public key has not been provisioned, so downloads are deliberately locked.
+- This is not a runtime payload. No Wine/Box64/DXVK archive is included.
+- ZIP extraction and activation still require CI and device testing before release.
+- Package metadata currently checks ABI and required identity fields; component-specific health checks will be added with the first real runtime.
